@@ -70,7 +70,80 @@
         .sig-sub { font-size: 10px; color: #64748b; }
         .cert-seal { width: 64px; height: 64px; border-radius: 50%; border: 2px dashed #b45309; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; font-weight: bold; color: #b45309; text-transform: uppercase; text-align: center; background: #fef3c7; }
         .cert-meta { font-size: 9.5px; color: #64748b; text-align: center; margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 6px; }
-        .report-footer { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+                .report-footer { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+
+        /* --- RESPONSIVIDADE PARA CELULARES E TABLETS --- */
+        @media (max-width: 960px) {
+            body {
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            .intro-box {
+                padding: 25px 20px;
+                width: 95%;
+            }
+            .intro-title {
+                font-size: 20px;
+            }
+            #top-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .config-group {
+                justify-content: space-between;
+            }
+            .config-group select {
+                flex: 1;
+            }
+            .telemetry-box {
+                justify-content: space-around;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            #main-area {
+                height: 360px;
+                flex: none;
+            }
+            #control-deck {
+                flex-direction: column;
+                height: auto;
+            }
+            #ship-controls, #mooring-controls {
+                width: 100%;
+            }
+            #tugs-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            /* Ajuste do Certificado de Manobra no Celular */
+            #modal-overlay {
+                overflow-y: auto;
+                align-items: flex-start;
+                padding: 15px 10px;
+            }
+            .cert-inner {
+                padding: 16px 14px;
+            }
+            .cert-title {
+                font-size: 18px;
+            }
+            .cert-pilot-input {
+                width: 100%;
+                max-width: 240px;
+            }
+            .cert-signatures {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            .sig-block {
+                width: 85%;
+            }
+        }
+
+        /* --- ESTILOS DE IMPRESSÃO DO CERTIFICADO --- */
         @media print {
             body * { visibility: hidden; }
             #modal-overlay, #modal-overlay * { visibility: visible; }
@@ -80,6 +153,7 @@
             .no-print { display: none !important; }
         }
     </style>
+
 </head>
 <body>
     <div id="intro-screen">
