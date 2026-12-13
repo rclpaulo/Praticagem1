@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulador Portuário Avançado - Cmte. Paulo Leite</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; user-select: none; }
+        body { background: #0b132b; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        #intro-screen { position: fixed; inset: 0; background: radial-gradient(circle at center, #1c2541 0%, #0b132b 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; text-align: center; padding: 20px; }
+        .intro-box { background: rgba(11, 19, 43, 0.92); border: 2px solid #5bc0be; border-radius: 12px; padding: 35px 45px; max-width: 560px; box-shadow: 0 15px 40px rgba(0,0,0,0.85); }
+        .intro-badge { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #facc15; font-weight: bold; margin-bottom: 8px; }
+        .intro-title { font-size: 25px; font-weight: bold; color: #ffffff; margin-bottom: 10px; }
+        .intro-author { font-size: 16px; color: #5bc0be; font-weight: bold; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #3a506b; }
+        .intro-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; margin-bottom: 24px; }
+        .btn-start { background: #5bc0be; color: #0b132b; border: none; padding: 12px 32px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-start:hover { background: #4ade80; }
+        #top-bar { background: #1c2541; border-bottom: 2px solid #3a506b; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .author-watermark { font-size: 12px; color: #facc15; font-weight: bold; letter-spacing: 0.5px; }
+        .config-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        select, button { background: #3a506b; color: #fff; border: 1px solid #5bc0be; padding: 5px 8px; border-radius: 5px; font-size: 11px; font-weight: bold; cursor: pointer; }
+        select:hover, button:hover { background: #5bc0be; color: #0b132b; }
+        .telemetry-box { display: flex; gap: 12px; background: rgba(11,19,43,0.75); padding: 5px 10px; border-radius: 6px; border: 1px solid #3a506b; }
+        .stat { display: flex; flex-direction: column; align-items: center; }
+        .stat-label { font-size: 9px; color: #94a3b8; text-transform: uppercase; }
+        .stat-val { font-size: 13px; font-weight: bold; color: #5bc0be; }
+        #main-area { position: relative; flex: 1; width: 100%; overflow: hidden; }
+        canvas { display: block; width: 100%; height: 100%; }
+        #control-deck { background: #1c2541; border-top: 2px solid #3a506b; padding: 8px 10px; display: flex; gap: 8px; min-height: 185px; }
+        .panel-card, .tug-card { background: #0b132b; border: 1px solid #3a506b; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; }
+        #ship-controls { width: 225px; flex-shrink: 0; }
+        #mooring-controls { width: 255px; flex-shrink: 0; }
+        .panel-title, .tug-header { font-size: 11px; font-weight: bold; color: #5bc0be; text-transform: uppercase; border-bottom: 1px solid #1c2541; padding-bottom: 3px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .tug-header { color: #facc15; border: none; margin: 0; }
+        .slider-header { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; }
+        input[type="range"] { width: 100%; accent-color: #5bc0be; cursor: pointer; }
+        .btn-mini-group { display: flex; gap: 4px; margin-top: 3px; }
+        .btn-mini { flex: 1; padding: 4px 2px; font-size: 10px; background: #1c2541; border: 1px solid #475569; color: #cbd5e1; }
+        .mooring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+        .btn-line { padding: 5px 3px; font-size: 10px; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 4px; text-align: center; }
+        .btn-line.ready { border-color: #facc15; color: #facc15; animation: pulse 1.5s infinite; }
+        .btn-line.secured { background: #15803d; border-color: #4ade80; color: #fff; animation: none; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        #tugs-container { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .tug-card.disabled { opacity: 0.35; pointer-events: none; }
+        .tug-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 4px 0; }
+        .tug-actions-row { display: flex; gap: 4px; margin: 4px 0; }
+        .btn-tug { flex: 1; padding: 4px 2px; font-size: 9.5px; background: #1c2541; border: 1px solid #475569; color: #cbd5e1; }
+        .btn-tug.active-push { background: #ea580c; border-color: #fdba74; color: #fff; }
+        .btn-tug.active-pull { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+        .btn-tug.active-long { background: #7c3aed; border-color: #c4b5fd; color: #fff; }
+        .btn-tug.active-stop { background: #334155; border-color: #94a3b8; color: #fff; }
+        #modal-overlay { position: fixed; inset: 0; background: rgba(7, 13, 28, 0.88); display: none; align-items: center; justify-content: center; z-index: 40; padding: 20px; }
+        .cert-frame { background: #fdfbf7; color: #1e293b; width: 100%; max-width: 680px; padding: 14px; border-radius: 6px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); border: 2px solid #b45309; }
+        .cert-inner { border: 3px double #1e3a8a; padding: 24px 32px; position: relative; background: radial-gradient(circle at center, #ffffff 60%, #f1f5f9 100%); }
+        .cert-top { text-align: center; border-bottom: 2px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 14px; }
+        .cert-emblem { font-size: 28px; color: #1e3a8a; line-height: 1; margin-bottom: 4px; }
+        .cert-inst { font-size: 11px; font-weight: bold; letter-spacing: 2px; color: #b45309; text-transform: uppercase; }
+        .cert-title { font-family: Georgia, serif; font-size: 24px; font-weight: bold; color: #0f172a; margin-top: 4px; }
+        .cert-body { text-align: center; font-size: 13px; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+        .cert-pilot-input { border: none; border-bottom: 1px dashed #64748b; background: transparent; font-family: Georgia, serif; font-size: 16px; font-weight: bold; color: #0f172a; text-align: center; width: 280px; padding: 2px 6px; margin: 4px 0; outline: none; }
+        .cert-status-bar { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #f8fafc; padding: 8px 16px; border-radius: 4px; margin-bottom: 12px; }
+        .cert-grade { font-size: 16px; font-weight: bold; padding: 3px 10px; border-radius: 4px; background: rgba(255,255,255,0.1); }
+        .report-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
+        .report-table td { padding: 6px 8px; border-bottom: 1px solid #cbd5e1; color: #334155; }
+        .report-table td:last-child { text-align: right; font-weight: bold; color: #0f172a; }
+        .cert-signatures { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; padding-top: 10px; }
+        .sig-block { text-align: center; width: 45%; }
+        .sig-script { font-family: 'Brush Script MT', Georgia, serif; font-style: italic; font-size: 20px; color: #1e3a8a; margin-bottom: -4px; }
+        .sig-line { border-top: 1px solid #475569; padding-top: 4px; font-size: 11px; font-weight: bold; color: #0f172a; }
+        .sig-sub { font-size: 10px; color: #64748b; }
+        .cert-seal { width: 64px; height: 64px; border-radius: 50%; border: 2px dashed #b45309; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; font-weight: bold; color: #b45309; text-transform: uppercase; text-align: center; background: #fef3c7; }
+        .cert-meta { font-size: 9.5px; color: #64748b; text-align: center; margin-top: 12px; border-top: 1px solid #e2e8f0; padding-top: 6px; }
+        .report-footer { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+        @media print {
+            body * { visibility: hidden; }
+            #modal-overlay, #modal-overlay * { visibility: visible; }
+            #modal-overlay { position: fixed; inset: 0; background: #fff; padding: 0; display: flex !important; }
+            .cert-frame { box-shadow: none; max-width: 100%; }
+            .cert-pilot-input { border-bottom: none; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="intro-screen">
+        <div class="intro-box">
+            <div class="intro-badge">Treinamento de Manobras Portuárias</div>
+            <div class="intro-title">Simulador de Atracação, Desatracação e Amarração</div>
+            <div class="intro-author">Idealizado e Criado por Cmte. Paulo Leite</div>
+            <p class="intro-desc">
+                Comande o passadiço, opere rebocadores da frota Camorim, compense os efeitos de maré e vento, conclua a faina de espias e emita o Certificado Oficial Pós-Manobra.
+            </p>
+            <button class="btn-start" onclick="startSimulator()">Iniciar Simulação</button>
+        </div>
+    </div>
+
+    <div id="top-bar">
+        <div class="author-watermark">⚓ Cmte. Paulo Leite</div>
+        <div class="config-group">
+            <select id="ship-size" onchange="resetSimulation()">
+                <option value="small">Feeder (2 Rebocadores)</option>
+                <option value="medium" selected>Panamax (3 Rebocadores)</option>
+                <option value="large">Capesize (4 Rebocadores)</option>
+            </select>
+            <select id="scenario-type" onchange="resetSimulation()">
+                <option value="open" selected>Berço Aberto</option>
+                <option value="confined">Berço Confinado (Entre Navios)</option>
+                <option value="basin">Bacia de Evolução (Giro 180°)</option>
+            </select>
+            <select id="maneuver-mode" onchange="resetSimulation()">
+                <option value="berthing" selected>Atracação</option>
+                <option value="unberthing">Desatracação</option>
+            </select>
+            <select id="env-cond" onchange="resetSimulation()">
+                <option value="calm" selected>Clima: Calmo</option>
+                <option value="offshore">Maré Enchente + Vento Terral</option>
+                <option value="onshore">Maré Vazante + Vento Travês</option>
+            </select>
+            <button onclick="resetSimulation()">Reiniciar</button>
+        </div>
+        <div class="telemetry-box">
+            <div class="stat"><span class="stat-label">Tempo</span><span class="stat-val" id="hud-time">00:00</span></div>
+            <div class="stat"><span class="stat-label">Vel.</span><span class="stat-val" id="hud-speed">0.0 kt</span></div>
+            <div class="stat"><span class="stat-label">Lat.</span><span class="stat-val" id="hud-lat-speed">0.0 cm/s</span></div>
+            <div class="stat"><span class="stat-label">Rumo</span><span class="stat-val" id="hud-heading">090°</span></div>
+            <div class="stat"><span class="stat-label">Dist.</span><span class="stat-val" id="hud-dist">-- m</span></div>
+            <div class="stat"><span class="stat-label">Espias</span><span class="stat-val" id="hud-lines" style="color:#facc15;">0/6</span></div>
+        </div>
+    </div>
+
+    <div id="main-area">
+        <canvas id="portCanvas"></canvas>
+        <div id="modal-overlay">
+            <div class="cert-frame">
+                <div class="cert-inner">
+                    <div class="cert-top">
+                        <div class="cert-emblem">⚓</div>
+                        <div class="cert-inst">Centro de Treinamento Náutico &bull; Simulador Portuário</div>
+                        <div class="cert-title" id="cert-doc-title">CERTIFICADO DE MANOBRA PORTUÁRIA</div>
+                    </div>
+                    <div class="cert-body">
+                        Certificamos para os devidos fins de treinamento marítimo que<br>
+                        <input type="text" class="cert-pilot-input" id="pilot-name" value="Comandante / Praticante" title="Clique para digitar seu nome"><br>
+                        conduziu a operação simulada com os parâmetros técnicos registrados abaixo:
+                    </div>
+                    <div class="cert-status-bar">
+                        <div>
+                            <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;">Resultado da Operação</div>
+                            <div id="modal-title" style="font-size:14px;font-weight:bold;">ATRACAÇÃO CONCLUÍDA</div>
+                        </div>
+                        <div class="cert-grade" id="report-grade">A+</div>
+                    </div>
+                    <p id="modal-desc" style="font-size:11.5px;color:#475569;margin-bottom:10px;text-align:center;"></p>
+                    <table class="report-table">
+                        <tr><td>Embarcação e Cenário Portuário</td><td id="rep-ship">--</td></tr>
+                        <tr><td>Condição Ambiental (Maré e Vento)</td><td id="rep-env">--</td></tr>
+                        <tr><td>Tempo Total de Execução</td><td id="rep-time">--</td></tr>
+                        <tr><td>Velocidade Máx. de Toque nas Defensas</td><td id="rep-impact">--</td></tr>
+                        <tr><td>Alinhamento Angular e Desvio no Berço</td><td id="rep-align">--</td></tr>
+                    </table>
+                    <div class="cert-signatures">
+                        <div class="sig-block">
+                            <div class="sig-script">Cmte. Paulo Leite</div>
+                            <div class="sig-line">Cmte. Paulo Leite</div>
+                            <div class="sig-sub">Criador do Simulador &bull; Instrutor Náutico</div>
+                        </div>
+                        <div class="cert-seal">
+                            <span>VALIDADO</span>
+                            <span style="font-size:13px;">⚓</span>
+                            <span>PORT SIM</span>
+                        </div>
+                        <div class="sig-block">
+                            <div style="height:20px;"></div>
+                            <div class="sig-line">Assinatura do Comandante / Aluno</div>
+                            <div class="sig-sub" id="rep-date">Data: --/--/----</div>
+                        </div>
+                    </div>
+                    <div class="cert-meta" id="rep-code">
+                        Registro de Autenticação: CPL-000000 &bull; Simulador Portuário Idealizado por Cmte. Paulo Leite
+                    </div>
+                    <div class="report-footer no-print">
+                        <button onclick="window.print()" style="background:#1e3a8a;color:#fff;border:none;padding:8px 18px;">🖨️ Imprimir / Salvar Certificado PDF</button>
+                        <button onclick="resetSimulation()" style="background:#0f172a;color:#5bc0be;border:1px solid #5bc0be;padding:8px 18px;">Nova Manobra</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="control-deck">
+        <div class="panel-card" id="ship-controls">
+            <div class="panel-title"><span>Passadiço</span><span id="ship-tag" style="color:#94a3b8;">PANAMAX</span></div>
+            <div style="display:flex;gap:6px;margin-bottom:4px;align-items:center;background:#1e293b;padding:4px;border-radius:4px;">
+                <img id="img-ship-preview" src="panamax.png" style="width:65px;height:36px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
+                <img id="img-tug-preview" src="rebocador.png" style="width:65px;height:36px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
+                <span style="font-size:9px;color:#94a3b8;line-height:1.2;">Frota Real em Operação</span>
+            </div>
+
+            <div>
+                <div class="slider-header"><span>Máquinas</span><span id="lbl-engine" style="color:#5bc0be;font-weight:bold;">PARE (0%)</span></div>
+                <input type="range" id="ctrl-engine" min="-100" max="100" step="10" value="0" oninput="updateShipControls()">
+                <div class="btn-mini-group">
+                    <button class="btn-mini" onclick="setEngine(-50)">Atrás ½</button>
+                    <button class="btn-mini" onclick="setEngine(0)">PARE</button>
+                    <button class="btn-mini" onclick="setEngine(50)">Avante ½</button>
+                </div>
+            </div>
+            <div>
+                <div class="slider-header"><span>Leme</span><span id="lbl-rudder" style="color:#5bc0be;font-weight:bold;">MEIO (0°)</span></div>
+                <input type="range" id="ctrl-rudder" min="-35" max="35" step="5" value="0" oninput="updateShipControls()">
+                <div class="btn-mini-group">
+                    <button class="btn-mini" onclick="setRudder(-35)">BB 35°</button>
+                    <button class="btn-mini" onclick="setRudder(0)">MEIO</button>
+                    <button class="btn-mini" onclick="setRudder(35)">BE 35°</button>
+                </div>
+            </div>
+        </div>
+        <div class="panel-card" id="mooring-controls">
+            <div class="panel-title"><span>Amarração (Espias)</span><span id="mooring-status" style="color:#facc15;">APROXIMAR</span></div>
+            <div class="mooring-grid" id="lines-grid"></div>
+        </div>
+        <div id="tugs-container"></div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('portCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            const box = document.getElementById('main-area');
+            canvas.width = Math.max(800, box.clientWidth || window.innerWidth);
+            canvas.height = Math.max(450, box.clientHeight || (window.innerHeight - 230));
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Fator de escala proporcional para cais, navios e rebocadores (1.35 = +35%)
+        const SCALE = 1.35;
+
+        const MOORING_DEFS = [
+            { id: 0, name: "Lançante Proa", shipRatio: 0.45, bollardOffset: 155 * SCALE },
+            { id: 1, name: "Lançante Popa", shipRatio: -0.45, bollardOffset: -155 * SCALE },
+            { id: 2, name: "Travês Proa", shipRatio: 0.35, bollardOffset: 95 * SCALE },
+            { id: 3, name: "Travês Popa", shipRatio: -0.35, bollardOffset: -95 * SCALE },
+            { id: 4, name: "Spring Proa", shipRatio: 0.38, bollardOffset: 15 * SCALE },
+            { id: 5, name: "Spring Popa", shipRatio: -0.38, bollardOffset: -15 * SCALE }
+        ];
+
+        const linesGrid = document.getElementById('lines-grid');
+        MOORING_DEFS.forEach(def => {
+            linesGrid.innerHTML += `<button class="btn-line" id="btn-line-${def.id}" onclick="toggleLine(${def.id})">${def.name}</button>`;
+        });
+
+        const SHIP_SPECS = {
+            small: {
+                tag: "FEEDER PORTA-CONTÊINER (140m)", length: 140 * SCALE, beam: 24 * SCALE, mass: 1.0, tugCount: 2, tugForce: 15,
+                tugPositions: [
+                    { name: "C-FALCÃO (POÇO VANTE)", short: "C-FALCÃO", role: "side", offsetRatio: 0.36 },
+                    { name: "C-ALBATROZ (POÇO RÉ)", short: "C-ALBATROZ", role: "side", offsetRatio: -0.36 }
+                ]
+            },
+            medium: {
+                tag: "GRANELEIRO PANAMAX (225m)", length: 200 * SCALE, beam: 32 * SCALE, mass: 2.2, tugCount: 3, tugForce: 19,
+                tugPositions: [
+                    { name: "C-ÁGATA (POÇO VANTE)", short: "C-ÁGATA", role: "side", offsetRatio: 0.38 },
+                    { name: "C-BRILHANTE (MEIO)", short: "C-BRILHANTE", role: "side", offsetRatio: 0.0 },
+                    { name: "C-PÉROLA (POÇO RÉ)", short: "C-PÉROLA", role: "side", offsetRatio: -0.38 }
+                ]
+            },
+            large: {
+                tag: "MINERALEIRO CAPESIZE (300m)", length: 260 * SCALE, beam: 42 * SCALE, mass: 4.0, tugCount: 4, tugForce: 24,
+                tugPositions: [
+                    { name: "C-HARPIA (PROA CENTRO)", short: "C-HARPIA", role: "bow", offsetRatio: 0.52 },
+                    { name: "C-CONDOR (POÇO VANTE)", short: "C-CONDOR", role: "side", offsetRatio: 0.34 },
+                    { name: "C-TURQUESA (POÇO RÉ)", short: "C-TURQUESA", role: "side", offsetRatio: -0.34 },
+                    { name: "C-ÁGATA (POPA CENTRO)", short: "C-ÁGATA", role: "stern", offsetRatio: -0.52 }
+                ]
+            }
+        };
+
+        let ship = {}, tugs = [], lines = [], parkedShips = [], envForce = { fx: 0, fy: 0, label: "" };
+        let simEnded = false, simStarted = false, elapsedTime = 0, maxImpactSpeed = 0;
+        const PIER_Y = Math.round(85 * SCALE);
+        const FENDER_H = Math.round(8 * SCALE);
+        const IMG_ASSETS = { small: new Image(), medium: new Image(), large: new Image(), tug: new Image() };
+        IMG_ASSETS.small.src = 'feeder.png';
+        IMG_ASSETS.medium.src = 'panamax.png';
+        IMG_ASSETS.large.src = 'capesize.png';
+        IMG_ASSETS.tug.src = 'rebocador.png';
+        let currentSizeKey = 'medium';
+
+        function startSimulator() {
+            document.getElementById('intro-screen').style.display = 'none';
+            simStarted = true;
+            resizeCanvas();
+            resetSimulation();
+        }
+
+        function buildTugPanels(spec) {
+            const container = document.getElementById('tugs-container');
+            container.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                if (i < spec.tugCount) {
+                    const pos = spec.tugPositions[i];
+                    let buttonsHtml = '';
+                    if (pos.role === 'bow') {
+                        buttonsHtml = `
+                            <div class="tug-actions-grid">
+                                <button class="btn-tug" id="btn-ahead-${i}" onclick="setTugMode(${i},'ahead')">PUXAR AVANTE</button>
+                                <button class="btn-tug active-stop" id="btn-stop-${i}" onclick="setTugMode(${i},'stop')">PARAR</button>
+                                <button class="btn-tug" id="btn-push-${i}" onclick="setTugMode(${i},'push')">TRAVÊS BB (CAIS)</button>
+                                <button class="btn-tug" id="btn-pull-${i}" onclick="setTugMode(${i},'pull')">TRAVÊS BE (FORA)</button>
+                            </div>`;
+                    } else if (pos.role === 'stern') {
+                        buttonsHtml = `
+                            <div class="tug-actions-grid">
+                                <button class="btn-tug" id="btn-astern-${i}" onclick="setTugMode(${i},'astern')">PUXAR A RÉ</button>
+                                <button class="btn-tug active-stop" id="btn-stop-${i}" onclick="setTugMode(${i},'stop')">PARAR</button>
+                                <button class="btn-tug" id="btn-push-${i}" onclick="setTugMode(${i},'push')">TRAVÊS BB (CAIS)</button>
+                                <button class="btn-tug" id="btn-pull-${i}" onclick="setTugMode(${i},'pull')">TRAVÊS BE (FORA)</button>
+                            </div>`;
+                    } else {
+                        buttonsHtml = `
+                            <div class="tug-actions-row">
+                                <button class="btn-tug" id="btn-push-${i}" onclick="setTugMode(${i},'push')">EMPURRAR</button>
+                                <button class="btn-tug active-stop" id="btn-stop-${i}" onclick="setTugMode(${i},'stop')">PARAR</button>
+                                <button class="btn-tug" id="btn-pull-${i}" onclick="setTugMode(${i},'pull')">PUXAR</button>
+                            </div>`;
+                    }
+                    container.innerHTML += `
+                        <div class="tug-card" id="tug-card-${i}">
+                            <div class="tug-header"><span>${pos.name}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
+                            ${buttonsHtml}
+                            <input type="range" id="tug-pwr-${i}" min="10" max="100" step="10" value="50" oninput="setTugPower(${i},this.value)">
+                        </div>`;
+                } else {
+                    container.innerHTML += `
+                        <div class="tug-card disabled">
+                            <div class="tug-header"><span>REB ${i+1} - INDISPONÍVEL</span><span>--</span></div>
+                            <div style="font-size:10px;color:#64748b;text-align:center;margin:auto;">Não requerido para este porte</div>
+                        </div>`;
+                }
+            }
+        }
+
+        function resetSimulation() {
+            resizeCanvas();
+            const spec = SHIP_SPECS[document.getElementById('ship-size').value];
+            const scenario = document.getElementById('scenario-type').value;
+            const mode = document.getElementById('maneuver-mode').value;
+            const env = document.getElementById('env-cond').value;
+
+            document.getElementById('ship-tag').innerText = spec.tag;
+            currentSizeKey = document.getElementById('ship-size').value;
+            const previewEl = document.getElementById('img-ship-preview');
+            if (previewEl) {
+                previewEl.style.display = 'block';
+                previewEl.src = currentSizeKey === 'small' ? 'feeder.png' : (currentSizeKey === 'large' ? 'capesize.png' : 'panamax.png');
+            }
+
+            document.getElementById('modal-overlay').style.display = 'none';
+            simEnded = false;
+            elapsedTime = 0;
+            maxImpactSpeed = 0;
+            setEngine(0); setRudder(0);
+
+            if (env === 'calm') envForce = { fx: 0, fy: 0, label: "CALMO (0 kt)" };
+            else if (env === 'offshore') envForce = { fx: 1.2, fy: 2.6, label: "MARÉ ENCHENTE + VENTO TERRAL (AFASTA)" };
+            else envForce = { fx: -1.2, fy: -2.6, label: "MARÉ VAZANTE + VENTO TRAVÊS (EMPURRA CAIS)" };
+
+            const cx = canvas.width / 2;
+            const berthHalfSpan = (spec.length / 2) + ((scenario === 'confined' ? 35 : 130) * SCALE);
+            const berthStart = cx - berthHalfSpan;
+            const berthEnd = cx + berthHalfSpan;
+
+            parkedShips = [];
+            if (scenario === 'confined') {
+                parkedShips.push({ x: berthStart - (95 * SCALE), y: PIER_Y + (22 * SCALE), length: 140 * SCALE, beam: 26 * SCALE });
+                parkedShips.push({ x: berthEnd + (95 * SCALE), y: PIER_Y + (22 * SCALE), length: 140 * SCALE, beam: 26 * SCALE });
+            }
+
+            const maxSafeY = canvas.height - spec.beam - (35 * SCALE);
+            let startX = cx - (40 * SCALE);
+            let startY = Math.min(PIER_Y + (150 * SCALE) + spec.beam / 2, maxSafeY);
+            let startHeading = -0.08;
+            if (mode === 'unberthing') {
+                startX = cx; startY = PIER_Y + FENDER_H + spec.beam / 2; startHeading = 0;
+            } else if (scenario === 'basin') {
+                startX = cx + (80 * SCALE); startY = Math.min(PIER_Y + (180 * SCALE) + spec.beam / 2, maxSafeY); startHeading = Math.PI;
+            }
+
+            ship = { x: startX, y: startY, heading: startHeading, vx: 0, vy: 0, angularVel: 0, engine: 0, rudder: 0, spec, mode, scenario, berthStart, berthEnd, cx };
+
+            lines = MOORING_DEFS.map(d => ({ ...d, secured: mode === 'unberthing' }));
+            updateMooringUI(false);
+
+            buildTugPanels(spec);
+            tugs = [];
+            for (let i = 0; i < 4; i++) {
+                if (i < spec.tugCount) {
+                    tugs.push({ active: true, short: spec.tugPositions[i].short, role: spec.tugPositions[i].role, offsetRatio: spec.tugPositions[i].offsetRatio, mode: 'stop', power: 50 });
+                } else {
+                    tugs.push({ active: false, short: '', role: 'none', mode: 'stop', power: 0, offsetRatio: 0 });
+                }
+            }
+        }
+
+        function setEngine(v) { document.getElementById('ctrl-engine').value = v; updateShipControls(); }
+        function setRudder(v) { document.getElementById('ctrl-rudder').value = v; updateShipControls(); }
+        function updateShipControls() {
+            ship.engine = parseInt(document.getElementById('ctrl-engine').value);
+            ship.rudder = parseInt(document.getElementById('ctrl-rudder').value);
+            document.getElementById('lbl-engine').innerText = ship.engine === 0 ? 'PARE (0%)' : (ship.engine > 0 ? `AVANTE ${ship.engine}%` : `ATRÁS ${Math.abs(ship.engine)}%`);
+            document.getElementById('lbl-rudder').innerText = ship.rudder === 0 ? 'MEIO (0°)' : (ship.rudder < 0 ? `BB ${Math.abs(ship.rudder)}°` : `BE ${ship.rudder}°`);
+        }
+
+        function setTugMode(i, m) {
+            if (!tugs[i]?.active) return;
+            tugs[i].mode = m;
+            ['ahead', 'astern', 'push', 'pull', 'stop'].forEach(k => {
+                const btn = document.getElementById(`btn-${k}-${i}`);
+                if (!btn) return;
+                if (m === k) {
+                    if (k === 'push') btn.className = 'btn-tug active-push';
+                    else if (k === 'pull') btn.className = 'btn-tug active-pull';
+                    else if (k === 'ahead' || k === 'astern') btn.className = 'btn-tug active-long';
+                    else btn.className = 'btn-tug active-stop';
+                } else {
+                    btn.className = 'btn-tug';
+                }
+            });
+        }
+
+        function setTugPower(i, v) {
+            if (tugs[i]) {
+                tugs[i].power = parseInt(v);
+                document.getElementById(`tug-pwr-lbl-${i}`).innerText = `${v}%`;
+            }
+        }
+
+        function toggleLine(id) {
+            const halfB = ship.spec.beam / 2;
+            const distToPier = (ship.y - halfB) - (PIER_Y + FENDER_H);
+            const normHeading = Math.atan2(Math.sin(ship.heading), Math.cos(ship.heading));
+            const angleDeg = Math.abs(normHeading * 180 / Math.PI);
+            const inPosition = (distToPier <= 6 * SCALE && angleDeg <= 5 && Math.abs(ship.x - ship.cx) <= 45 * SCALE);
+
+            if (!lines[id].secured && !inPosition) return;
+            lines[id].secured = !lines[id].secured;
+
+            const securedCount = lines.filter(l => l.secured).length;
+            if (ship.mode === 'berthing' && securedCount === 6) {
+                generateReport(true, "ATRACAÇÃO E AMARRAÇÃO CONCLUÍDAS", "Todos os 6 cabos (Lançantes, Traveses e Springs) foram passados e tesados com segurança.");
+            }
+        }
+
+        function updateMooringUI(inPosition) {
+            const securedCount = lines.filter(l => l.secured).length;
+            document.getElementById('hud-lines').innerText = `${securedCount}/6`;
+            const statusEl = document.getElementById('mooring-status');
+
+            if (securedCount === 6) { statusEl.innerText = "AMARRADO (6/6)"; statusEl.style.color = "#4ade80"; }
+            else if (securedCount > 0) { statusEl.innerText = `PASSANDO (${securedCount}/6)`; statusEl.style.color = "#38bdf8"; }
+            else if (inPosition) { statusEl.innerText = "PRONTO P/ CABOS!"; statusEl.style.color = "#facc15"; }
+            else { statusEl.innerText = ship.mode === 'berthing' ? "APROXIMAR CAIS" : "CABOS LARGADOS"; statusEl.style.color = "#94a3b8"; }
+
+            lines.forEach(line => {
+                const btn = document.getElementById(`btn-line-${line.id}`);
+                if (line.secured) btn.className = "btn-line secured";
+                else if (inPosition) btn.className = "btn-line ready";
+                else btn.className = "btn-line";
+            });
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function generateReport(success, title, desc) {
+            simEnded = true;
+            document.getElementById('cert-doc-title').innerText = success ? "CERTIFICADO DE PROFICIÊNCIA EM MANOBRA" : "RELATÓRIO DE OCORRÊNCIA NA MANOBRA";
+            const titleEl = document.getElementById('modal-title');
+            titleEl.innerText = title;
+            titleEl.style.color = success ? "#4ade80" : "#f87171";
+            document.getElementById('modal-desc').innerText = desc;
+
+            const normHeading = Math.atan2(Math.sin(ship.heading), Math.cos(ship.heading));
+            const angleDeg = Math.abs(normHeading * 180 / Math.PI);
+            const offsetMeters = Math.round((Math.abs(ship.x - ship.cx) / SCALE) * 0.5);
+
+            let grade = "REPROVADO";
+            let gradeColor = "#f87171";
+            if (success) {
+                if (maxImpactSpeed <= 8 && angleDeg <= 2 && offsetMeters <= 8) { grade = "CONCEITO A+"; gradeColor = "#4ade80"; }
+                else if (maxImpactSpeed <= 13 && angleDeg <= 4) { grade = "CONCEITO A"; gradeColor = "#4ade80"; }
+                else { grade = "CONCEITO B"; gradeColor = "#facc15"; }
+            }
+
+            const gradeEl = document.getElementById('report-grade');
+            gradeEl.innerText = grade;
+            gradeEl.style.color = gradeColor;
+
+            const scenName = document.getElementById('scenario-type').selectedOptions[0].text;
+            const envName = document.getElementById('env-cond').selectedOptions[0].text;
+            document.getElementById('rep-ship').innerText = `${ship.spec.tag} | ${scenName}`;
+            document.getElementById('rep-env').innerText = envName;
+            document.getElementById('rep-time').innerText = formatTime(elapsedTime);
+            document.getElementById('rep-impact').innerText = `${maxImpactSpeed.toFixed(1)} cm/s (Máx. 18 cm/s)`;
+            document.getElementById('rep-align').innerText = `${angleDeg.toFixed(1)}° | Desvio: ${offsetMeters} m`;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const authCode = 'CPL-' + Math.floor(100000 + Math.random() * 900000);
+            document.getElementById('rep-date').innerText = `Emitido em ${dateStr}`;
+            document.getElementById('rep-code').innerText = `Código de Autenticação: ${authCode} • Simulador Portuário Idealizado e Criado por Cmte. Paulo Leite`;
+
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function updatePhysics(dt) {
+            if (!simStarted || simEnded) return;
+            elapsedTime += dt;
+
+            const spec = ship.spec, cosH = Math.cos(ship.heading), sinH = Math.sin(ship.heading);
+            let vF = (ship.vx * cosH + ship.vy * sinH) / SCALE, vL = (-ship.vx * sinH + ship.vy * cosH) / SCALE;
+            let fF = (ship.engine / 100) * 28, fL = 0;
+            let torque = (ship.rudder / 35) * (vF + (ship.engine / 100) * 6) * 0.048;
+
+            tugs.forEach(tug => {
+                if (!tug.active || tug.mode === 'stop') return;
+                const force = (tug.power / 100) * spec.tugForce;
+                if (tug.mode === 'ahead') {
+                    fF += force * 0.85;
+                } else if (tug.mode === 'astern') {
+                    fF -= force * 0.85;
+                } else if (tug.mode === 'push' || tug.mode === 'pull') {
+                    const mag = (tug.mode === 'push' ? -1 : 1) * force;
+                    fL += mag;
+                    torque += (mag * tug.offsetRatio * (spec.length / SCALE) * 0.5) * 0.00032;
+                }
+            });
+
+            const envF = envForce.fx * cosH + envForce.fy * sinH;
+            const envL = -envForce.fx * sinH + envForce.fy * cosH;
+            fF += envF * 0.6;
+            fL += envL * 1.4;
+
+            vF += ((fF - (vF * Math.abs(vF) * 0.08 + vF * 0.35)) / spec.mass) * dt;
+            vL += ((fL - (vL * Math.abs(vL) * 0.65 + vL * 1.4)) / spec.mass) * dt;
+            ship.angularVel += ((torque - ship.angularVel * 2.2) / spec.mass) * dt;
+
+            const securedCount = lines.filter(l => l.secured).length;
+            if (securedCount > 0) {
+                const damp = Math.max(0.05, 1 - (securedCount * 0.16));
+                vF *= damp; vL *= damp; ship.angularVel *= damp;
+                if (ship.mode === 'unberthing' && (Math.abs(ship.engine) > 20 || tugs.some(t => (t.mode === 'pull' || t.mode === 'astern' || t.mode === 'ahead') && t.power >= 50))) {
+                    return generateReport(false, "RUPTURA DE ESPIAS!", "Você tentou puxar ou acelerar o navio antes de largar todos os cabos de amarração!");
+                }
+            }
+
+            ship.heading += ship.angularVel * dt;
+            ship.vx = (vF * Math.cos(ship.heading) - vL * Math.sin(ship.heading)) * SCALE;
+            ship.vy = (vF * Math.sin(ship.heading) + vL * Math.cos(ship.heading)) * SCALE;
+            ship.x += ship.vx * dt; ship.y += ship.vy * dt;
+
+            const halfB = spec.beam / 2, halfL = spec.length / 2;
+            const distToPier = (ship.y - halfB) - (PIER_Y + FENDER_H);
+            const normHeading = Math.atan2(Math.sin(ship.heading), Math.cos(ship.heading));
+            const angleDeg = Math.abs(normHeading * 180 / Math.PI);
+
+            for (let ps of parkedShips) {
+                if (Math.abs(ship.x - ps.x) < (halfL + ps.length / 2 - (8 * SCALE)) && Math.abs(ship.y - ps.y) < (halfB + ps.beam / 2 - (4 * SCALE))) {
+                    return generateReport(false, "ABALROAMENTO NO PORTO!", "O casco colidiu com uma das embarcações atracadas no berço vizinho.");
+                }
+            }
+
+            if (distToPier <= 0) {
+                const impact = (Math.abs(ship.vy) / SCALE) * 4.5;
+                if (impact > maxImpactSpeed) maxImpactSpeed = impact;
+
+                if (ship.x - halfL < ship.berthStart - (15 * SCALE) || ship.x + halfL > ship.berthEnd + (15 * SCALE)) {
+                    return generateReport(false, "COLISÃO FORA DO BERÇO!", "A proa ou popa atingiu o cais fora da área protegida pelas defensas.");
+                }
+                if (impact > 18) return generateReport(false, "IMPACTO VIOLENTO NAS DEFENSAS!", `Velocidade de toque de ${impact.toFixed(1)} cm/s excedeu o limite seguro (máx. 18 cm/s).`);
+                if (angleDeg > 6) return generateReport(false, "TOQUE DESALINHADO!", `Ângulo de ${angleDeg.toFixed(1)}° com o cais (máx. 6°).`);
+
+                ship.y = PIER_Y + FENDER_H + halfB;
+                if (ship.vy < 0) ship.vy = 0;
+                ship.angularVel *= 0.4;
+            }
+
+            const inPosition = (distToPier <= 6 * SCALE && angleDeg <= 5 && Math.abs(ship.x - ship.cx) <= 45 * SCALE);
+            updateMooringUI(inPosition);
+
+            if (ship.mode === 'unberthing' && securedCount === 0 && distToPier > 165 * SCALE) {
+                generateReport(true, "DESATRACAÇÃO CONCLUÍDA!", "Todos os cabos foram largados e o navio seguiu com segurança para o canal.");
+            }
+
+            if (ship.x < 30 || ship.x > canvas.width - 30 || ship.y > canvas.height - 20) {
+                generateReport(false, "FORA DA ÁREA DE MANOBRA!", "O navio ultrapassou os limites da bacia portuária.");
+            }
+        }
+
+        function drawCamorimTug(x, y, angle, tug, idx) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            const tHalfL = 16 * SCALE;
+            const tHalfB = 9 * SCALE;
+
+            if (tug.mode !== 'stop') {
+                const wash = (10 + (tug.power / 100) * 22) * SCALE;
+                ctx.fillStyle = 'rgba(241, 245, 249, 0.5)';
+                ctx.beginPath();
+                if (tug.mode === 'push' || tug.mode === 'ahead') {
+                    ctx.moveTo(-13 * SCALE, -5 * SCALE);
+                    ctx.lineTo(-13 * SCALE - wash, -10 * SCALE);
+                    ctx.lineTo(-13 * SCALE - wash, 10 * SCALE);
+                    ctx.lineTo(-13 * SCALE, 5 * SCALE);
+                } else {
+                    ctx.moveTo(13 * SCALE, -5 * SCALE);
+                    ctx.lineTo(13 * SCALE + wash, -10 * SCALE);
+                    ctx.lineTo(13 * SCALE + wash, 10 * SCALE);
+                    ctx.lineTo(13 * SCALE, 5 * SCALE);
+                }
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            if (IMG_ASSETS.tug.complete && IMG_ASSETS.tug.naturalWidth > 0) {
+                ctx.drawImage(IMG_ASSETS.tug, -tHalfL, -tHalfB, tHalfL * 2, tHalfB * 2);
+            } else {
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(-14 * SCALE, -6 * SCALE, 28 * SCALE, 12 * SCALE);
+                ctx.fillStyle = '#b91c1c';
+                ctx.fillRect(-12 * SCALE, -4 * SCALE, 10 * SCALE, 8 * SCALE);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(-2 * SCALE, -4 * SCALE, 10 * SCALE, 8 * SCALE);
+            }
+
+            ctx.fillStyle = '#facc15';
+            ctx.font = `bold ${Math.round(8 * SCALE)}px sans-serif`;
+            ctx.fillText(tug.short || `C-${idx + 1}`, -15 * SCALE, -11 * SCALE);
+            ctx.restore();
+        }
+
+        function draw() {
+            if (!ship || !ship.spec) return;
+            const spec = ship.spec, halfL = spec.length / 2, halfB = spec.beam / 2;
+
+            // Mar
+            const seaGrad = ctx.createLinearGradient(0, PIER_Y, 0, canvas.height);
+            seaGrad.addColorStop(0, '#0c3547'); seaGrad.addColorStop(0.35, '#092638'); seaGrad.addColorStop(1, '#051624');
+            ctx.fillStyle = seaGrad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Setas animadas de Vento e Correnteza
+            if (envForce.fy !== 0) {
+                const flow = (elapsedTime * 28) % 60;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = 2;
+                for (let ax = 90; ax < canvas.width - 60; ax += 180) {
+                    for (let ay = PIER_Y + 45; ay < canvas.height - 45; ay += 95) {
+                        const shiftY = envForce.fy > 0 ? flow : -flow;
+                        const py = ay + shiftY;
+                        ctx.beginPath();
+                        if (envForce.fy > 0) {
+                            ctx.moveTo(ax, py - 12); ctx.lineTo(ax + 6, py + 12);
+                            ctx.lineTo(ax + 1, py + 6); ctx.moveTo(ax + 6, py + 12); ctx.lineTo(ax + 10, py + 5);
+                        } else {
+                            ctx.moveTo(ax + 6, py + 12); ctx.lineTo(ax, py - 12);
+                            ctx.lineTo(ax - 4, py - 5); ctx.moveTo(ax, py - 12); ctx.lineTo(ax + 5, py - 6);
+                        }
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Linha do canal
+            ctx.strokeStyle = 'rgba(91,192,190,0.22)'; ctx.setLineDash([12, 12]); ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, PIER_Y + (180 * SCALE)); ctx.lineTo(canvas.width, PIER_Y + (180 * SCALE)); ctx.stroke(); ctx.setLineDash([]);
+
+            // Cais
+            const pierGrad = ctx.createLinearGradient(0, 0, 0, PIER_Y);
+            pierGrad.addColorStop(0, '#475569'); pierGrad.addColorStop(0.85, '#334155'); pierGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = pierGrad; ctx.fillRect(0, 0, canvas.width, PIER_Y);
+            ctx.fillStyle = '#eab308'; ctx.fillRect(0, PIER_Y - (5 * SCALE), canvas.width, 5 * SCALE);
+
+            // Berço
+            const bW = ship.berthEnd - ship.berthStart;
+            ctx.fillStyle = 'rgba(74,222,128,0.14)'; ctx.fillRect(ship.berthStart, PIER_Y - (36 * SCALE), bW, 30 * SCALE);
+            ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.strokeRect(ship.berthStart, PIER_Y - (36 * SCALE), bW, 30 * SCALE);
+            ctx.fillStyle = '#f8fafc'; ctx.font = `bold ${Math.round(11 * SCALE)}px sans-serif`;
+            ctx.fillText("BERÇO 01 - ÁREA DE ATRACAÇÃO", ship.cx - (82 * SCALE), PIER_Y - (20 * SCALE));
+
+            // Defensas e Cabeços
+            for (let fx = ship.berthStart + (15 * SCALE); fx <= ship.berthEnd - (15 * SCALE); fx += (42 * SCALE)) {
+                ctx.fillStyle = '#090d16'; ctx.fillRect(fx - (11 * SCALE), PIER_Y, 22 * SCALE, FENDER_H);
+            }
+            MOORING_DEFS.forEach(def => {
+                const bx = ship.cx + def.bollardOffset;
+                ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(bx, PIER_Y - (10 * SCALE), 4 * SCALE, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Navios Estacionados
+            parkedShips.forEach(ps => {
+                ctx.fillStyle = '#334155'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+                ctx.fillRect(ps.x - ps.length / 2, ps.y - ps.beam / 2, ps.length, ps.beam);
+                ctx.strokeRect(ps.x - ps.length / 2, ps.y - ps.beam / 2, ps.length, ps.beam);
+                ctx.fillStyle = '#e2e8f0'; ctx.font = `bold ${Math.round(10 * SCALE)}px sans-serif`; ctx.fillText("NAVIO ATRACADO", ps.x - (42 * SCALE), ps.y + (4 * SCALE));
+            });
+
+            // Espias Tesadas
+            const cosH = Math.cos(ship.heading), sinH = Math.sin(ship.heading);
+            lines.forEach(line => {
+                if (!line.secured) return;
+                const localX = line.shipRatio * halfL, localY = -halfB;
+                ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(ship.x + (localX * cosH - localY * sinH), ship.y + (localX * sinH + localY * cosH));
+                ctx.lineTo(ship.cx + line.bollardOffset, PIER_Y - (10 * SCALE)); ctx.stroke();
+            });
+
+            // Navio Principal
+            ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(ship.heading);
+            const activeImg = IMG_ASSETS[currentSizeKey];
+            if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
+                ctx.drawImage(activeImg, -halfL - (10 * SCALE), -halfB - (4 * SCALE), spec.length + (24 * SCALE), spec.beam + (8 * SCALE));
+            } else {
+                ctx.fillStyle = spec.tugCount === 2 ? '#0369a1' : '#0f172a';
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(-halfL + (10 * SCALE), -halfB); ctx.lineTo(halfL - (32 * SCALE), -halfB);
+                ctx.quadraticCurveTo(halfL + (6 * SCALE), -halfB + (4 * SCALE), halfL + (16 * SCALE), 0);
+                ctx.quadraticCurveTo(halfL + (6 * SCALE), halfB - (4 * SCALE), halfL - (32 * SCALE), halfB);
+                ctx.lineTo(-halfL + (10 * SCALE), halfB); ctx.quadraticCurveTo(-halfL, 0, -halfL + (10 * SCALE), -halfB);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+
+            // Rebocadores Camorim
+            tugs.forEach((tug, idx) => {
+                if (!tug.active) return;
+                let attachX = 0, attachY = 0, tugX = 0, tugY = 0, tugAngle = 0;
+                if (tug.role === 'bow') {
+                    attachX = halfL + (16 * SCALE); attachY = 0; tugX = halfL + (34 * SCALE); tugY = 0;
+                    tugAngle = tug.mode === 'push' ? -Math.PI / 2 : (tug.mode === 'pull' ? Math.PI / 2 : 0);
+                } else if (tug.role === 'stern') {
+                    attachX = -halfL + (4 * SCALE); attachY = 0; tugX = -halfL - (26 * SCALE); tugY = 0;
+                    tugAngle = tug.mode === 'push' ? -Math.PI / 2 : (tug.mode === 'pull' ? Math.PI / 2 : Math.PI);
+                } else {
+                    attachX = tug.offsetRatio * halfL; attachY = halfB; tugX = attachX; tugY = halfB + (18 * SCALE);
+                    tugAngle = tug.mode === 'pull' ? Math.PI / 2 : -Math.PI / 2;
+                }
+                ctx.strokeStyle = tug.mode !== 'stop' ? '#38bdf8' : '#cbd5e1'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(attachX, attachY); ctx.lineTo(tugX, tugY); ctx.stroke();
+                drawCamorimTug(tugX, tugY, tugAngle, tug, idx);
+            });
+            ctx.restore();
+
+            // Texto da Condição Ambiental no rodapé da água
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.95)'; ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(`CONDIÇÃO AMBIENTAL: ${envForce.label}`, 16, canvas.height - 12);
+
+            document.getElementById('hud-time').innerText = formatTime(elapsedTime);
+            document.getElementById('hud-speed').innerText = `${((Math.hypot(ship.vx, ship.vy) / SCALE) * 0.15).toFixed(1)} kt`;
+            document.getElementById('hud-lat-speed').innerText = `${((Math.abs(ship.vy) / SCALE) * 4.5).toFixed(1)} cm/s`;
+            let hDeg = Math.round(90 + (ship.heading * 180 / Math.PI)) % 360;
+            if (hDeg < 0) hDeg += 360;
+            document.getElementById('hud-heading').innerText = `${String(hDeg).padStart(3, '0')}°`;
+            document.getElementById('hud-dist').innerText = `${Math.max(0, Math.round((((ship.y - halfB) - (PIER_Y + FENDER_H)) / SCALE) * 0.5))} m`;
+        }
+
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            updatePhysics(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+        resetSimulation();
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
