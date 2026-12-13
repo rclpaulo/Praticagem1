@@ -302,42 +302,174 @@
     </div>
 
        <script>
-       const canvas = document.getElementById('portCanvas');
+     const canvas = document.getElementById('portCanvas');
 const ctx = canvas.getContext('2d');
 
-// --- SISTEMA DE ÁUDIO NÁUTICO (WEB AUDIO API) ---
+// --- SISTEMA DE ÁUDIO NÁUTICO POTENCIALIZADO (WEB AUDIO API) ---
 let audioCtx = null;
 let audioEnabled = true;
-let engineOsc = null, engineGain = null;
+let masterGain = null;
+let compressor = null;
+let engineOsc = null, engineSubOsc = null, engineHarmonicOsc = null;
+let engineGain = null, engineFilter = null;
+let waterGain = null, waterFilter = null, waterLfo = null;
 
 function initAudio() {
     if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
+
+        // Compressor dinâmico + Ganho Mestre alto para celulares e notebooks
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+        compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+        compressor.attack.setValueAtTime(0.01, audioCtx.currentTime);
+        compressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(audioEnabled ? 1.8 : 0, audioCtx.currentTime);
+
+        compressor.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        // --- CAMADA 1: MOTORES DIESEL MARÍTIMOS (3 OSCILADORES) ---
         engineOsc = audioCtx.createOscillator();
-        engineGain = audioCtx.createGain();
         engineOsc.type = 'sawtooth';
-        engineOsc.frequency.value = 42;
+        engineOsc.frequency.value = 68;
+
+        engineSubOsc = audioCtx.createOscillator();
+        engineSubOsc.type = 'square';
+        engineSubOsc.frequency.value = 34;
+
+        // Harmônico médio (136 Hz - 240 Hz) essencial para alto-falantes de celular
+        engineHarmonicOsc = audioCtx.createOscillator();
+        engineHarmonicOsc.type = 'sawtooth';
+        engineHarmonicOsc.frequency.value = 136;
+
+        engineFilter = audioCtx.createBiquadFilter();
+        engineFilter.type = 'lowpass';
+        engineFilter.frequency.value = 340;
+        engineFilter.Q.value = 2.5;
+
+        engineGain = audioCtx.createGain();
         engineGain.gain.value = 0;
 
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 110;
+        engineOsc.connect(engineFilter);
+        engineSubOsc.connect(engineFilter);
+        engineHarmonicOsc.connect(engineFilter);
+        engineFilter.connect(engineGain);
+        engineGain.connect(compressor);
 
-        engineOsc.connect(filter);
-        filter.connect(engineGain);
-        engineGain.connect(audioCtx.destination);
         engineOsc.start();
+        engineSubOsc.start();
+        engineHarmonicOsc.start();
+
+        // --- CAMADA 2: ÁGUA DO MAR, MAROLA E ESTEIRA DE HÉLICE (RUÍDO ROSA/MARROM) ---
+        const bufferSize = audioCtx.sampleRate * 3;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.12;
+            b6 = white * 0.115926;
+        }
+
+        const waterNoise = audioCtx.createBufferSource();
+        waterNoise.buffer = noiseBuffer;
+        waterNoise.loop = true;
+
+        waterFilter = audioCtx.createBiquadFilter();
+        waterFilter.type = 'bandpass';
+        waterFilter.frequency.value = 320;
+        waterFilter.Q.value = 0.7;
+
+        waterGain = audioCtx.createGain();
+        waterGain.gain.value = 0.18;
+
+        // LFO lento para simular o vai-e-vem das marolas batendo no casco e no cais
+        waterLfo = audioCtx.createOscillator();
+        waterLfo.type = 'sine';
+        waterLfo.frequency.value = 0.28; // ~1 onda a cada 3.5 segundos
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 140;
+        waterLfo.connect(lfoGain);
+        lfoGain.connect(waterFilter.frequency);
+
+        waterNoise.connect(waterFilter);
+        waterFilter.connect(waterGain);
+        waterGain.connect(compressor);
+
+        waterNoise.start();
+        waterLfo.start();
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function updateEngineAudio() {
+    if (!audioEnabled || !engineGain || !audioCtx) return;
+
+    const shipPower = Math.abs(ship.engine || 0) / 100;
+    let maxTugPower = 0;
+    if (tugs && tugs.length) {
+        tugs.forEach(t => {
+            if (t.active && t.mode !== 'stop') {
+                maxTugPower = Math.max(maxTugPower, (t.power || 0) / 100);
+            }
+        });
+    }
+
+    const totalLoad = Math.max(shipPower, maxTugPower * 0.85);
+    const speedMag = Math.hypot(ship.vx || 0, ship.vy || 0) / SCALE;
+    const now = audioCtx.currentTime;
+
+    // Atualiza som do motor
+    if (totalLoad > 0.01) {
+        const baseFreq = shipPower > 0 ? (68 + shipPower * 52) : (85 + maxTugPower * 45);
+        engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.08);
+        engineSubOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.08);
+        engineHarmonicOsc.frequency.setTargetAtTime(baseFreq * 2.0, now, 0.08);
+        engineFilter.frequency.setTargetAtTime(340 + totalLoad * 420, now, 0.08);
+        engineGain.gain.setTargetAtTime(0.28 + totalLoad * 0.45, now, 0.08);
+    } else {
+        // Marcha lenta suave audível quando simulador está ativo
+        if (simStarted && !simEnded) {
+            engineOsc.frequency.setTargetAtTime(56, now, 0.15);
+            engineSubOsc.frequency.setTargetAtTime(28, now, 0.15);
+            engineHarmonicOsc.frequency.setTargetAtTime(112, now, 0.15);
+            engineFilter.frequency.setTargetAtTime(210, now, 0.15);
+            engineGain.gain.setTargetAtTime(0.09, now, 0.15);
+        } else {
+            engineGain.gain.setTargetAtTime(0, now, 0.1);
+        }
+    }
+
+    // Atualiza som da água, marola e espuma de propulsão
+    if (waterGain && waterFilter) {
+        const wakeIntensity = Math.min(1, (speedMag * 0.08) + (totalLoad * 0.65));
+        const baseWaterVol = (simStarted && !simEnded) ? 0.22 : 0.08;
+        waterGain.gain.setTargetAtTime(baseWaterVol + wakeIntensity * 0.42, now, 0.15);
+        waterFilter.frequency.setTargetAtTime(280 + wakeIntensity * 480, now, 0.15);
+    }
 }
 
 function toggleAudio() {
     audioEnabled = !audioEnabled;
     const btn = document.getElementById('btn-audio-toggle');
     if (btn) btn.innerText = audioEnabled ? '🔊 SOM: ON' : '🔇 SOM: OFF';
-    if (!audioEnabled && engineGain && audioCtx) {
-        engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    if (!audioEnabled && masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    } else if (audioEnabled) {
+        initAudio();
+        if (masterGain) masterGain.gain.setTargetAtTime(1.8, audioCtx.currentTime, 0.05);
+        updateEngineAudio();
     }
 }
 
@@ -349,31 +481,37 @@ function soundHorn(blasts = 1, duration = 0.35) {
         const start = now + i * (duration + 0.18);
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
+        const osc3 = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
 
         osc1.type = 'sawtooth';
-        osc2.type = 'triangle';
-        osc1.frequency.setValueAtTime(118, start);
-        osc2.frequency.setValueAtTime(148, start);
+        osc2.type = 'sawtooth';
+        osc3.type = 'triangle';
+        osc1.frequency.setValueAtTime(130, start);
+        osc2.frequency.setValueAtTime(164, start);
+        osc3.frequency.setValueAtTime(260, start); // harmônico para clareza no celular
 
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.value = 380;
+        filter.frequency.value = 680;
 
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.linearRampToValueAtTime(0.14, start + 0.06);
-        gain.gain.setValueAtTime(0.14, start + duration - 0.06);
+        gain.gain.linearRampToValueAtTime(0.55, start + 0.05);
+        gain.gain.setValueAtTime(0.55, start + duration - 0.05);
         gain.gain.linearRampToValueAtTime(0.001, start + duration);
 
         osc1.connect(filter);
         osc2.connect(filter);
+        osc3.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(compressor);
 
         osc1.start(start);
         osc2.start(start);
+        osc3.start(start);
         osc1.stop(start + duration + 0.02);
         osc2.stop(start + duration + 0.02);
+        osc3.stop(start + duration + 0.02);
     }
 }
 
@@ -385,27 +523,37 @@ function soundEffect(type) {
     const gain = audioCtx.createGain();
 
     if (type === 'line') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(260, now);
-        osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(compressor);
         osc.start(now);
-        osc.stop(now + 0.16);
+        osc.stop(now + 0.18);
     } else if (type === 'fender') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(75, now);
-        osc.frequency.exponentialRampToValueAtTime(28, now + 0.25);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.30);
+        gain.gain.setValueAtTime(0.65, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(compressor);
         osc.start(now);
-        osc.stop(now + 0.27);
+        osc.stop(now + 0.33);
     }
 }
+
+// Desbloqueia áudio no primeiro toque/clique em qualquer lugar da página
+['click', 'touchstart', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, () => {
+        if (audioEnabled) {
+            initAudio();
+            updateEngineAudio();
+        }
+    }, { once: true });
+});
 
 // --- ESCALA RESPONSIVA DINÂMICA (ENQUADRA NO CELULAR E PC) ---
 let SCALE = 1.35;
@@ -614,9 +762,7 @@ function resetSimulation() {
     }
 
     ship = { x: startX, y: startY, heading: startHeading, vx: 0, vy: 0, angularVel: 0, engine: 0, rudder: 0, spec, mode, scenario, berthStart, berthEnd, cx };
-    setEngine(0);
-    setRudder(0);
-
+    
     lines = getMooringDefs().map(d => ({ ...d, secured: mode === 'unberthing' }));
     updateMooringUI(false);
 
@@ -629,9 +775,14 @@ function resetSimulation() {
             tugs.push({ active: false, short: '', role: 'none', mode: 'stop', power: 0, offsetRatio: 0 });
         }
     }
+
+    setEngine(0);
+    setRudder(0);
+    updateEngineAudio();
 }
 
 function setEngine(v) {
+    if (audioEnabled) initAudio();
     const prev = ship.engine || 0;
     document.getElementById('ctrl-engine').value = v;
     updateShipControls();
@@ -639,6 +790,7 @@ function setEngine(v) {
 }
 
 function setRudder(v) {
+    if (audioEnabled) initAudio();
     const prev = ship.rudder || 0;
     document.getElementById('ctrl-rudder').value = v;
     updateShipControls();
@@ -647,20 +799,17 @@ function setRudder(v) {
 }
 
 function updateShipControls() {
+    if (audioEnabled) initAudio();
     ship.engine = parseInt(document.getElementById('ctrl-engine').value);
     ship.rudder = parseInt(document.getElementById('ctrl-rudder').value);
     document.getElementById('lbl-engine').innerText = ship.engine === 0 ? 'PARE (0%)' : (ship.engine > 0 ? `AVANTE ${ship.engine}%` : `ATRÁS ${Math.abs(ship.engine)}%`);
     document.getElementById('lbl-rudder').innerText = ship.rudder === 0 ? 'MEIO (0°)' : (ship.rudder < 0 ? `BB ${Math.abs(ship.rudder)}°` : `BE ${ship.rudder}°`);
-
-    if (audioEnabled && engineGain && audioCtx) {
-        const powerRatio = Math.abs(ship.engine) / 100;
-        engineOsc.frequency.setTargetAtTime(42 + powerRatio * 34, audioCtx.currentTime, 0.1);
-        engineGain.gain.setTargetAtTime(powerRatio * 0.08, audioCtx.currentTime, 0.1);
-    }
+    updateEngineAudio();
 }
 
 function setTugMode(i, m) {
     if (!tugs[i]?.active) return;
+    if (audioEnabled) initAudio();
     tugs[i].mode = m;
     ['ahead', 'astern', 'push', 'pull', 'stop'].forEach(k => {
         const btn = document.getElementById(`btn-${k}-${i}`);
@@ -674,12 +823,15 @@ function setTugMode(i, m) {
             btn.className = 'btn-tug';
         }
     });
+    updateEngineAudio();
 }
 
 function setTugPower(i, v) {
     if (tugs[i]) {
+        if (audioEnabled) initAudio();
         tugs[i].power = parseInt(v);
         document.getElementById(`tug-pwr-lbl-${i}`).innerText = `${v}%`;
+        updateEngineAudio();
     }
 }
 
@@ -834,6 +986,8 @@ function updatePhysics(dt) {
     ship.vy = (vF * Math.sin(ship.heading) + vL * Math.cos(ship.heading)) * SCALE;
     ship.x += ship.vx * dt;
     ship.y += ship.vy * dt;
+
+    updateEngineAudio();
 
     const halfB = spec.beam / 2, halfL = spec.length / 2;
     const distToPier = (ship.y - halfB) - (PIER_Y + FENDER_H);
