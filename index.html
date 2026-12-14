@@ -251,6 +251,15 @@
                 line-height: 1.25;
             }
         }
+button, select {
+    touch-action: manipulation;
+}
+
+input[type="range"] {
+    touch-action: pan-x;
+    height: 22px; /* Área de toque maior no celular */
+}
+
 
 
     </style>
