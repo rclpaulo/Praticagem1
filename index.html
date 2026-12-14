@@ -636,9 +636,10 @@ function getMooringDefs() {
 const linesGrid = document.getElementById('lines-grid');
 if (linesGrid) {
     linesGrid.innerHTML = '';
-    getMooringDefs().forEach(def => {
-        linesGrid.innerHTML += `<button class="btn-line" id="btn-line-${def.id}" onclick="toggleLine(${def.id})">${def.name}</button>`;
-    });
+   getMooringDefs().forEach((def, idx) => {
+    linesGrid.innerHTML += `<button class="btn-line" id="btn-line-${def.id}" onclick="toggleLine(${idx})">${def.name}</button>`;
+});
+
 }
 
 function getShipSpecs() {
@@ -1434,20 +1435,11 @@ requestAnimationFrame(loop);
 
 
     </script>
-    <script src="simulador_manobras.js"></script>
-    <script src="recordes.js"></script>
-    <script src="simulador_manobras.js"></script>
-    <script src="recordes.js"></script>
-    <script src="vhf.js"></script>
-    <script src="simulador_manobras.js"></script>
-    <script src="recordes.js"></script>
-    <script src="vhf.js"></script>
-    <script src="treino.js"></script>
-  <script src="simulador_manobras.js"></script>
-    <script src="recordes.js"></script>
-    <script src="vhf.js"></script>
-    <script src="treino.js"></script>
-    <script src="navios_extras.js"></script>
+   <!-- Carregue cada módulo apenas UMA vez com o nome real do arquivo na pasta -->
+<script src="vhf.js"></script>
+<script src="recordes.js"></script> <!-- ou o nome que você deu ao arquivo 3 -->
+<script src="treino.js"></script> <!-- ou o nome que você deu ao arquivo 4 -->
+<script src="navios_extras.js"></script>
 </body>
 </html>
 
