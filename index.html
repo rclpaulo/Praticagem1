@@ -25,30 +25,31 @@
         .stat-val { font-size: 13px; font-weight: bold; color: #5bc0be; }
         #main-area { position: relative; flex: 1; width: 100%; overflow: hidden; }
         canvas { display: block; width: 100%; height: 100%; }
-        #control-deck { background: #1c2541; border-top: 2px solid #3a506b; padding: 8px 10px; display: flex; gap: 8px; min-height: 185px; }
-        .panel-card, .tug-card { background: #0b132b; border: 1px solid #3a506b; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; }
-        #ship-controls { width: 225px; flex-shrink: 0; }
-        #mooring-controls { width: 255px; flex-shrink: 0; }
-        .panel-title, .tug-header { font-size: 11px; font-weight: bold; color: #5bc0be; text-transform: uppercase; border-bottom: 1px solid #1c2541; padding-bottom: 3px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+               #control-deck { background: #1c2541; border-top: 2px solid #3a506b; padding: 5px 8px; display: flex; gap: 6px; min-height: 128px; }
+        .panel-card, .tug-card { background: #0b132b; border: 1px solid #3a506b; border-radius: 6px; padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between; }
+        #ship-controls { width: 195px; flex-shrink: 0; }
+        #mooring-controls { width: 210px; flex-shrink: 0; }
+        .panel-title, .tug-header { font-size: 10px; font-weight: bold; color: #5bc0be; text-transform: uppercase; border-bottom: 1px solid #1c2541; padding-bottom: 2px; margin-bottom: 2px; display: flex; justify-content: space-between; }
         .tug-header { color: #facc15; border: none; margin: 0; }
-        .slider-header { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; }
-        input[type="range"] { width: 100%; accent-color: #5bc0be; cursor: pointer; }
-        .btn-mini-group { display: flex; gap: 4px; margin-top: 3px; }
-        .btn-mini { flex: 1; padding: 4px 2px; font-size: 10px; background: #1c2541; border: 1px solid #475569; color: #cbd5e1; }
-        .mooring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-        .btn-line { padding: 5px 3px; font-size: 10px; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 4px; text-align: center; }
+        .slider-header { display: flex; justify-content: space-between; font-size: 10px; color: #cbd5e1; }
+        input[type="range"] { width: 100%; height: 14px; accent-color: #5bc0be; cursor: pointer; }
+        .btn-mini-group { display: flex; gap: 3px; margin-top: 2px; }
+        .btn-mini { flex: 1; padding: 2px; font-size: 9px; background: #1c2541; border: 1px solid #475569; color: #cbd5e1; }
+        .mooring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+        .btn-line { padding: 3px 2px; font-size: 9.5px; background: #1e293b; border: 1px solid #475569; color: #94a3b8; border-radius: 4px; text-align: center; }
         .btn-line.ready { border-color: #facc15; color: #facc15; animation: pulse 1.5s infinite; }
         .btn-line.secured { background: #15803d; border-color: #4ade80; color: #fff; animation: none; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-        #tugs-container { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        #tugs-container { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
         .tug-card.disabled { opacity: 0.35; pointer-events: none; }
-        .tug-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 4px 0; }
-        .tug-actions-row { display: flex; gap: 4px; margin: 4px 0; }
-        .btn-tug { flex: 1; padding: 4px 2px; font-size: 9.5px; background: #1c2541; border: 1px solid #475569; color: #cbd5e1; }
+        .tug-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 2px 0; }
+        .tug-actions-row { display: flex; gap: 3px; margin: 2px 0; }
+        .btn-tug { flex: 1; padding: 3px 2px; font-size: 9px; background: #1c2541; border: 1px solid #475569; color: #cbd5e1; }
         .btn-tug.active-push { background: #ea580c; border-color: #fdba74; color: #fff; }
         .btn-tug.active-pull { background: #0284c7; border-color: #7dd3fc; color: #fff; }
         .btn-tug.active-long { background: #7c3aed; border-color: #c4b5fd; color: #fff; }
         .btn-tug.active-stop { background: #334155; border-color: #94a3b8; color: #fff; }
+
         #modal-overlay { position: fixed; inset: 0; background: rgba(7, 13, 28, 0.88); display: none; align-items: center; justify-content: center; z-index: 40; padding: 20px; }
         .cert-frame { background: #fdfbf7; color: #1e293b; width: 100%; max-width: 680px; padding: 14px; border-radius: 6px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); border: 2px solid #b45309; }
         .cert-inner { border: 3px double #1e3a8a; padding: 24px 32px; position: relative; background: radial-gradient(circle at center, #ffffff 60%, #f1f5f9 100%); }
@@ -152,6 +153,24 @@
             .cert-pilot-input { border-bottom: none; }
             .no-print { display: none !important; }
         }
+        /* COMPACTAÇÃO FORÇADA PARA AMPLIAR ÁREA DO MAR */
+                #top-bar { padding: 4px 10px !important; flex-wrap: nowrap !important; gap: 6px !important; }
+        .config-group { flex-wrap: nowrap !important; gap: 4px !important; }
+        .config-group select, .config-group button { padding: 3px 6px !important; font-size: 10.5px !important; }
+        .telemetry-box { padding: 2px 8px !important; gap: 10px !important; }
+
+        #control-deck { height: 132px !important; min-height: 132px !important; max-height: 132px !important; padding: 4px 8px !important; overflow: hidden !important; }
+        .panel-card, .tug-card { padding: 4px 6px !important; justify-content: space-between !important; }
+        #ship-controls { width: 200px !important; }
+        #mooring-controls { width: 205px !important; }
+        #ship-controls > div:first-of-type + div { display: none !important; }
+        .slider-header { margin-bottom: 0 !important; }
+        input[type="range"] { height: 12px !important; margin: 1px 0 !important; }
+        .btn-mini-group { margin-top: 1px !important; padding-top: 1px !important; }
+        .btn-line { padding: 2px !important; font-size: 9px !important; }
+        .tug-actions-grid, .tug-actions-row { margin: 2px 0 !important; }
+        .btn-tug { padding: 2px !important; font-size: 9px !important; }
+
     </style>
 
 </head>
@@ -264,15 +283,17 @@
     <div id="control-deck">
         <div class="panel-card" id="ship-controls">
             <div class="panel-title"><span>Passadiço</span><span id="ship-tag" style="color:#94a3b8;">PANAMAX</span></div>
-            <div style="display:flex;gap:6px;margin-bottom:4px;align-items:center;background:#1e293b;padding:4px;border-radius:4px;">
-                <img id="img-ship-preview" src="panamax.png" style="width:65px;height:36px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
-                <img id="img-tug-preview" src="rebocador.png" style="width:65px;height:36px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
-                <span style="font-size:9px;color:#94a3b8;line-height:1.2;">Frota Real em Operação</span>
+          
+                      <div style="display:flex;gap:4px;margin-bottom:2px;align-items:center;background:#1e293b;padding:2px 4px;border-radius:4px;">
+                <img id="img-ship-preview" src="panamax.png" style="width:44px;height:24px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
+                <img id="img-tug-preview" src="rebocador.png" style="width:44px;height:24px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
+                <span style="font-size:8.5px;color:#94a3b8;line-height:1.1;">Frota Real</span>
             </div>
-            <div class="btn-mini-group" style="margin-top: 6px; border-top: 1px solid #1c2541; padding-top: 6px;">
-                <button class="btn-mini" onclick="soundHorn(1, 0.9)" style="border-color:#facc15;color:#facc15;">📢 APITO LONGO</button>
+            <div class="btn-mini-group" style="margin-top: 2px; border-top: 1px solid #1c2541; padding-top: 2px;">
+                <button class="btn-mini" onclick="soundHorn(1, 0.9)" style="border-color:#facc15;color:#facc15;">📢 APITO</button>
                 <button class="btn-mini" id="btn-audio-toggle" onclick="toggleAudio()">🔊 SOM: ON</button>
             </div>
+
 
 
             <div>
@@ -572,8 +593,9 @@ function soundEffect(type) {
 
 // --- ESCALA RESPONSIVA DINÂMICA ---
 let SCALE = 1.35;
-let PIER_Y = Math.round(85 * SCALE);
-let FENDER_H = Math.round(8 * SCALE);
+        let PIER_Y = Math.round(115 * SCALE);
+        let FENDER_H = Math.round(10 * SCALE);
+
 
 function computeResponsiveScale() {
     const w = window.innerWidth;
@@ -587,8 +609,9 @@ function resizeCanvas() {
     canvas.width = box.clientWidth || window.innerWidth;
     canvas.height = box.clientHeight || (window.innerHeight - 230);
     SCALE = computeResponsiveScale();
-    PIER_Y = Math.round(85 * SCALE);
-    FENDER_H = Math.round(8 * SCALE);
+            PIER_Y = Math.round(115 * SCALE);
+        FENDER_H = Math.round(10 * SCALE);
+
 }
 
 window.addEventListener('resize', () => {
@@ -597,17 +620,18 @@ window.addEventListener('resize', () => {
 });
 resizeCanvas();
 initNightModeButton();
-
 function getMooringDefs() {
     return [
-        { id: 0, name: "Lançante Proa", shipRatio: 0.45, bollardOffset: 155 * SCALE },
-        { id: 1, name: "Lançante Popa", shipRatio: -0.45, bollardOffset: -155 * SCALE },
-        { id: 2, name: "Travês Proa", shipRatio: 0.35, bollardOffset: 95 * SCALE },
-        { id: 3, name: "Travês Popa", shipRatio: -0.35, bollardOffset: -95 * SCALE },
-        { id: 4, name: "Spring Proa", shipRatio: 0.38, bollardOffset: 15 * SCALE },
-        { id: 5, name: "Spring Popa", shipRatio: -0.38, bollardOffset: -15 * SCALE }
+        { id: 'lancanteProa', name: 'Lançante Proa', shipRatio: 0.85, bollardOffset: 175 * SCALE },
+        { id: 'travesProa',   name: 'Través Proa',   shipRatio: 0.65, bollardOffset: 110 * SCALE },
+        { id: 'springProa',   name: 'Spring Proa',   shipRatio: 0.45, bollardOffset: 35 * SCALE  },
+        { id: 'springPopa',   name: 'Spring Popa',   shipRatio: -0.45, bollardOffset: -35 * SCALE },
+        { id: 'travesPopa',   name: 'Través Popa',   shipRatio: -0.65, bollardOffset: -110 * SCALE },
+        { id: 'lancantePopa', name: 'Lançante Popa', shipRatio: -0.85, bollardOffset: -175 * SCALE }
     ];
 }
+
+
 
 const linesGrid = document.getElementById('lines-grid');
 if (linesGrid) {
@@ -753,7 +777,8 @@ function resetSimulation() {
     else envForce = { fx: -1.2, fy: -2.6, label: "MARÉ VAZANTE + VENTO TRAVÊS (EMPURRA CAIS)" };
 
     const cx = canvas.width / 2;
-    const berthHalfSpan = (spec.length / 2) + ((scenario === 'confined' ? 35 : 130) * SCALE);
+            const berthHalfSpan = (spec.length / 2) + ((scenario === 'confined' ? 45 : 175) * SCALE);
+
     const berthStart = cx - berthHalfSpan;
     const berthEnd = cx + berthHalfSpan;
 
