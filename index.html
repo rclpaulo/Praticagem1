@@ -75,68 +75,32 @@
                 .report-footer { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
 
         /* --- RESPONSIVIDADE PARA CELULARES E TABLETS --- */
-       @media (max-width: 900px) {
-    html, body {
-        height: 100dvh;
-        overflow: hidden;
-    }
-
-    #top-bar {
-        padding: 4px 6px;
-        gap: 4px;
-    }
-
-    .author-watermark {
-        display: none; /* Economiza espaço no topo do celular */
-    }
-
-    .config-group {
-        gap: 3px;
-    }
-
-    .config-group select,
-    .config-group button {
-        font-size: 9.5px;
-        padding: 3px 5px;
-    }
-
-    .telemetry-box {
-        width: 100%;
-        justify-content: space-between;
-        padding: 3px 6px;
-    }
-
-    .stat-label { font-size: 8px; }
-    .stat-val { font-size: 10.5px; }
-
-    #main-area {
-        flex: 1;
-        min-height: 220px;
-    }
-
-    #control-deck {
-        flex-wrap: wrap;
-        height: 36dvh;
-        min-height: 165px;
-        overflow-y: auto;
-        padding: 4px;
-        gap: 4px;
-    }
-
-    #ship-controls,
-    #mooring-controls {
-        width: calc(50% - 2px);
-        flex: 1 1 calc(50% - 2px);
-    }
-
-    #tugs-container {
-        width: 100%;
-        flex: 1 1 100%;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 4px;
-    }
-}
-
+              @media (max-width: 900px) {
+            .intro-box {
+                padding: 18px 16px !important;
+                width: 94%;
+                max-height: 92dvh;
+                overflow-y: auto;
+            }
+            .intro-title {
+                font-size: 19px !important;
+                margin-bottom: 6px !important;
+            }
+            .intro-author {
+                font-size: 14px !important;
+                margin-bottom: 10px !important;
+                padding-bottom: 8px !important;
+            }
+            .intro-desc {
+                font-size: 12px !important;
+                line-height: 1.4 !important;
+                margin-bottom: 14px !important;
+            }
+            .btn-start {
+                padding: 10px 22px !important;
+                font-size: 14px !important;
+            }
+        }
 
         /* --- ESTILOS DE IMPRESSÃO DO CERTIFICADO --- */
         @media print {
