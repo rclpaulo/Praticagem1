@@ -637,10 +637,10 @@ body { min-height:0; overflow:hidden; }
                 min-height: 320px !important;
                 max-height: 48dvh !important;
             }
-        }
-        /* =====================================================
-   AJUSTE DEFINITIVO PARA CELULAR
-   Mais espaço para controles e menos espaço para o mar.
+        
+     /* =====================================================
+   LAYOUT MOBILE - SIMULADOR PORTUARIO
+   Reduz o mar e amplia a area dos comandos.
    ===================================================== */
 
 @media screen and (max-width: 700px) {
@@ -649,6 +649,8 @@ body { min-height:0; overflow:hidden; }
         width: 100% !important;
         height: 100% !important;
         height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
         overflow: hidden !important;
     }
 
@@ -657,99 +659,94 @@ body { min-height:0; overflow:hidden; }
         flex-direction: column !important;
     }
 
-    /* Barra superior */
-    #top-bar {
+    /* Barra superior: ocupa somente o espaco necessario */
+    body > #top-bar {
+        position: relative !important;
         flex: 0 0 auto !important;
+        width: 100% !important;
+        min-height: 0 !important;
     }
 
-    /* Área do mar reduzida */
-    #main-area {
+    /* Area visual do mar: ocupa o espaco restante */
+    body > #main-area {
+        position: relative !important;
         flex: 1 1 0 !important;
+        width: 100% !important;
         min-height: 0 !important;
+        max-height: none !important;
         overflow: hidden !important;
     }
 
     #portCanvas {
+        display: block !important;
         width: 100% !important;
         height: 100% !important;
     }
 
-    /* Painel de controles ampliado */
-    #control-deck {
-        flex: 0 0 55dvh !important;
-        height: 55dvh !important;
-        min-height: 55dvh !important;
-        max-height: 55dvh !important;
+    /* Painel inferior: ocupa 48% da tela */
+    body > #control-deck {
+        position: relative !important;
+        flex: 0 0 48dvh !important;
+        width: 100% !important;
+        height: 48dvh !important;
+        min-height: 48dvh !important;
+        max-height: 48dvh !important;
 
+        box-sizing: border-box !important;
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
 
-        padding: 12px !important;
-        gap: 12px !important;
+        padding: 10px !important;
+        gap: 10px !important;
 
         overflow-x: auto !important;
         overflow-y: auto !important;
         align-items: stretch !important;
     }
 
-    /* Painel de comando do navio */
+    /* Comandos do navio */
     #ship-controls {
-        flex: 0 0 290px !important;
-        width: 290px !important;
-        min-width: 290px !important;
+        flex: 0 0 270px !important;
+        width: 270px !important;
+        min-width: 270px !important;
     }
 
-    /* Painel de amarração */
+    /* Comandos de amarracao */
     #mooring-controls {
-        flex: 0 0 290px !important;
-        width: 290px !important;
-        min-width: 290px !important;
+        flex: 0 0 270px !important;
+        width: 270px !important;
+        min-width: 270px !important;
     }
 
-    /* Painéis dos rebocadores */
+    /* Controles dos rebocadores */
     #tugs-container {
-        flex: 0 0 500px !important;
-        width: 500px !important;
-        min-width: 500px !important;
+        flex: 0 0 440px !important;
+        width: 440px !important;
+        min-width: 440px !important;
 
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px !important;
+        gap: 8px !important;
     }
 
-    /* Cartões de controle */
-    #control-deck .panel-card,
-    #control-deck .tug-card {
-        padding: 12px !important;
-        gap: 10px !important;
-    }
-
-    /* Botões maiores para toque */
-    #control-deck button,
-    #control-deck .btn-mini,
-    #control-deck .btn-line,
-    #control-deck .btn-tug {
-        min-height: 56px !important;
-        font-size: 15px !important;
-        padding: 10px !important;
-        line-height: 1.2 !important;
+    /* Aumenta os botoes */
+    #control-deck button {
+        min-height: 48px !important;
+        font-size: 14px !important;
+        padding: 8px !important;
         touch-action: manipulation !important;
     }
 
-    /* Barras de regulagem */
+    /* Aumenta as barras de regulagem */
     #control-deck input[type="range"] {
-        height: 42px !important;
-        min-height: 42px !important;
+        min-height: 36px !important;
     }
 
-    /* Títulos dos painéis */
-    #control-deck .panel-title,
-    #control-deck .tug-header,
-    #control-deck .slider-header {
-        font-size: 14px !important;
+    /* Textos dos paineis */
+    #control-deck {
+        font-size: 13px !important;
     }
 }
-
     </style>
 
 </head>
