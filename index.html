@@ -810,50 +810,59 @@
             line-height: 1.15;
         }
     }
-/* Ajuste fino de fontes (+30% topo / +20% restante) e VHF estendido */
+/* Ajuste proporcional e automático para leitura fácil no celular/tablet */
 @media (max-width: 1024px) {
   html {
     font-size: 28px !important; 
   }
 
-  /* Restante da tela (+20% sobre o anterior) */
+  /* 1. Restante da interface (+20%) com proteção contra corte de texto */
   body, button, input, select, span, p, div, label {
-    font-size: clamp(23.5px, 5.9vw, 31px) !important;
-    line-height: 1.25;
+    font-size: clamp(23.5px, 5.8vw, 31px) !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.02em; /* Aproxima levemente as letras para caberem nomes longos */
   }
 
-  /* Títulos e cabeçalhos (+20%) */
+  /* Títulos e cabeçalhos */
   h1, h2, h3, .modal-title, .panel-header {
-    font-size: clamp(29.5px, 7.5vw, 41px) !important;
+    font-size: clamp(29.5px, 7.2vw, 40px) !important;
   }
 
-  /* Botões de comando (+20%) */
+  /* Botões de comando: mais espaço interno para o texto respirar */
   button, .btn, .control-btn {
-    font-size: clamp(25px, 6.2vw, 33px) !important;
-    padding: 12px 14px;
+    font-size: clamp(24.5px, 6vw, 32px) !important;
+    padding: 10px 10px !important;
+    white-space: normal !important; /* Permite quebrar em 2 linhas se o nome for muito grande */
+    word-break: break-word;
   }
 
-  /* Etiquetas e unidades (+20%) */
+  /* Etiquetas e unidades de medida */
   small, .badge, .label-mini, .telemetry-unit {
     font-size: clamp(20.5px, 5vw, 25px) !important;
   }
 
-  /* Painel Superior (+30% sobre o anterior) */
-  header, .top-bar, .hud-top, .telemetry-bar, #top-panel,
-  header *, .top-bar *, .hud-top *, .telemetry-bar *, #top-panel * {
+  /* 2. Painel Superior (+30%): pega cabeçalhos e qualquer barra fixa no topo */
+  header, nav, .top-bar, .hud-top, .telemetry-bar, #top-panel,
+  header *, nav *, .top-bar *, .hud-top *, .telemetry-bar *, #top-panel *,
+  [style*="top: 0"], [style*="top:0"], [class*="top"], [id*="top"],
+  [style*="top: 0"] *, [style*="top:0"] *, [class*="top"] *, [id*="top"] * {
     font-size: clamp(25.5px, 6.4vw, 34px) !important;
+    line-height: 1.2 !important;
   }
 
-  /* Painel VHF estendido horizontalmente */
-  .vhf-panel, .radio-panel, #vhf, #vhf-container, [class*="vhf"] {
+  /* 3. Painel VHF estendido horizontalmente (pega qualquer variação de nome) */
+  .vhf-panel, .radio-panel, #vhf, #vhf-container, 
+  [class*="vhf"], [id*="vhf"], [class*="radio"], [id*="radio"] {
     width: 96vw !important;
     max-width: 96vw !important;
+    min-width: 96vw !important;
     left: 2vw !important;
     right: 2vw !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
     box-sizing: border-box !important;
   }
 }
-
 
 </style>
 
@@ -2256,6 +2265,88 @@ requestAnimationFrame(loop);
     <script src="recordes.js"></script> <!-- ou o nome que você deu ao arquivo 3 -->
     <script src="treino.js"></script> <!-- ou o nome que você deu ao arquivo 4 -->
     <script src="navios_extras.js"></script>
+    // === SISTEMA DE ÁUDIO VHF AUTOMÁTICO (TTS + EFEITO DE RÁDIO) ===
+const VHFVoiceSystem = {
+  ativo: true,
+  ultimaMensagem: "",
+  audioCtx: null,
+
+  // Gera o chiado de rádio e o "bip" final (PTT) sem precisar de arquivos externos
+  tocarEfeitoRadio(tipo = "inicio") {
+    try {
+      if (!this.audioCtx) {
+        this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const ctx = this.audioCtx;
+      if (ctx.state === "suspended") ctx.resume();
+
+      const duracao = tipo === "inicio" ? 0.12 : 0.18;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      // Frequência do bip do VHF
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(tipo === "inicio" ? 950 : 1250, ctx.currentTime);
+      
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duracao);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start();
+      osc.stop(ctx.currentTime + duracao);
+    } catch (e) {
+      console.log("Áudio aguardando interação na tela.");
+    }
+  },
+
+  // Lê o texto que apareceu no VHF
+  falar(texto) {
+    if (!this.ativo || !texto || texto === this.ultimaMensagem) return;
+    if (!("speechSynthesis" in window)) return;
+
+    this.ultimaMensagem = texto;
+    window.speechSynthesis.cancel(); // Interrompe fala anterior se chegar urgente
+
+    const fala = new SpeechSynthesisUtterance(texto);
+    
+    // Detecta se a frase está em Inglês marítimo ou Português
+    const emIngles = /\b(tug|port|starboard|ahead|astern|bow|stern|line|pilot|standby|roger)\b/i.test(texto);
+    fala.lang = emIngles ? "en-US" : "pt-BR";
+    
+    // Ajuste de cadência de rádio (um pouco mais firme e rápida)
+    fala.rate = 1.12; 
+    fala.pitch = emIngles ? 0.9 : 1.0;
+    fala.volume = 1.0;
+
+    fala.onstart = () => this.tocarEfeitoRadio("inicio");
+    fala.onend = () => this.tocarEfeitoRadio("fim");
+
+    window.speechSynthesis.speak(fala);
+  }
+};
+
+// Observa automaticamente qualquer texto novo que aparecer no painel do VHF
+document.addEventListener("DOMContentLoaded", () => {
+  const painelVHF = document.querySelector('.vhf-panel, .radio-panel, #vhf, #vhf-container, [class*="vhf"], [id*="vhf"]');
+  
+  if (painelVHF) {
+    const observador = new MutationObserver(() => {
+      const textoAtual = painelVHF.innerText.trim();
+      // Pega apenas a última linha/mensagem adicionada
+      const linhas = textoAtual.split("\n").filter(l => l.trim().length > 2);
+      const novaFala = linhas[linhas.length - 1];
+      
+      if (novaFala) {
+        VHFVoiceSystem.falar(novaFala);
+      }
+    });
+
+    observador.observe(painelVHF, { childList: true, subtree: true, characterData: true });
+  }
+});
+
 </body>
 </html>
 
