@@ -638,6 +638,117 @@ body { min-height:0; overflow:hidden; }
                 max-height: 48dvh !important;
             }
         }
+        /* =====================================================
+   AJUSTE DEFINITIVO PARA CELULAR
+   Mais espaço para controles e menos espaço para o mar.
+   ===================================================== */
+
+@media screen and (max-width: 700px) {
+
+    html, body {
+        width: 100% !important;
+        height: 100% !important;
+        height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
+    body {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    /* Barra superior */
+    #top-bar {
+        flex: 0 0 auto !important;
+    }
+
+    /* Área do mar reduzida */
+    #main-area {
+        flex: 1 1 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    #portCanvas {
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    /* Painel de controles ampliado */
+    #control-deck {
+        flex: 0 0 55dvh !important;
+        height: 55dvh !important;
+        min-height: 55dvh !important;
+        max-height: 55dvh !important;
+
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+
+        padding: 12px !important;
+        gap: 12px !important;
+
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        align-items: stretch !important;
+    }
+
+    /* Painel de comando do navio */
+    #ship-controls {
+        flex: 0 0 290px !important;
+        width: 290px !important;
+        min-width: 290px !important;
+    }
+
+    /* Painel de amarração */
+    #mooring-controls {
+        flex: 0 0 290px !important;
+        width: 290px !important;
+        min-width: 290px !important;
+    }
+
+    /* Painéis dos rebocadores */
+    #tugs-container {
+        flex: 0 0 500px !important;
+        width: 500px !important;
+        min-width: 500px !important;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+
+    /* Cartões de controle */
+    #control-deck .panel-card,
+    #control-deck .tug-card {
+        padding: 12px !important;
+        gap: 10px !important;
+    }
+
+    /* Botões maiores para toque */
+    #control-deck button,
+    #control-deck .btn-mini,
+    #control-deck .btn-line,
+    #control-deck .btn-tug {
+        min-height: 56px !important;
+        font-size: 15px !important;
+        padding: 10px !important;
+        line-height: 1.2 !important;
+        touch-action: manipulation !important;
+    }
+
+    /* Barras de regulagem */
+    #control-deck input[type="range"] {
+        height: 42px !important;
+        min-height: 42px !important;
+    }
+
+    /* Títulos dos painéis */
+    #control-deck .panel-title,
+    #control-deck .tug-header,
+    #control-deck .slider-header {
+        font-size: 14px !important;
+    }
+}
 
     </style>
 
