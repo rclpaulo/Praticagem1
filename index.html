@@ -2,11 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Simulador de manobras de praticagem - Cmte. Paulo Leite</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
 <style>
     /* ======================================================
        1. CONFIGURAÇÕES GERAIS E TELA DE ABERTURA
@@ -15,8 +13,9 @@
         box-sizing: border-box;
         margin: 0;
         padding: 0;
-        font-family: 'Segoe UI', sans-serif;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         user-select: none;
+        -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
@@ -25,7 +24,7 @@
         height: 100%;
         height: 100dvh;
         overflow: hidden;
-        background: #0b132b;
+        background: #070d1d;
         color: #f8fafc;
         display: flex;
         flex-direction: column;
@@ -34,23 +33,24 @@
     #intro-screen {
         position: fixed;
         inset: 0;
-        background: radial-gradient(circle at center, #1c2541 0%, #0b132b 100%);
+        background: radial-gradient(circle at center, #16213e 0%, #070d1d 100%);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         z-index: 50;
         text-align: center;
-        padding: 20px;
+        padding: 16px;
     }
 
     .intro-box {
-        background: rgba(11, 19, 43, 0.92);
-        border: 2px solid #5bc0be;
-        border-radius: 12px;
-        padding: 35px 45px;
-        max-width: 560px;
-        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.85);
+        background: rgba(11, 19, 43, 0.95);
+        border: 2px solid #38bdf8;
+        border-radius: 14px;
+        padding: 28px 32px;
+        max-width: 540px;
+        width: 100%;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
     }
 
     .intro-badge {
@@ -58,105 +58,114 @@
         letter-spacing: 2px;
         text-transform: uppercase;
         color: #facc15;
-        font-weight: bold;
+        font-weight: 800;
         margin-bottom: 8px;
     }
 
     .intro-title {
-        font-size: 25px;
-        font-weight: bold;
+        font-size: 24px;
+        font-weight: 800;
         color: #ffffff;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
     }
 
     .intro-author {
-        font-size: 16px;
-        color: #5bc0be;
-        font-weight: bold;
-        margin-bottom: 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid #3a506b;
+        font-size: 15px;
+        color: #38bdf8;
+        font-weight: 700;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #1e293b;
     }
 
     .intro-desc {
-        font-size: 13px;
+        font-size: 13.5px;
         color: #cbd5e1;
         line-height: 1.5;
-        margin-bottom: 24px;
+        margin-bottom: 22px;
     }
 
     .btn-start {
-        background: #5bc0be;
-        color: #0b132b;
+        background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+        color: #ffffff;
         border: none;
         padding: 14px 36px;
-        font-size: 17px;
-        font-weight: bold;
-        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 800;
+        border-radius: 8px;
         cursor: pointer;
         text-transform: uppercase;
         letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
     }
 
-    .btn-start:hover {
-        background: #4ade80;
+    .btn-start:active {
+        transform: scale(0.97);
     }
 
     /* ======================================================
-       2. BARRA SUPERIOR, CONFIGURAÇÕES E TELEMETRIA (PC)
+       2. BARRA SUPERIOR (CABEÇALHO DE COMANDO)
        ====================================================== */
     #top-bar {
         width: 100%;
         flex: 0 0 auto;
-        background: #1c2541;
-        border-bottom: 2px solid #3a506b;
-        padding: 4px 10px;
+        background: #0f172a;
+        border-bottom: 2px solid #1e293b;
+        padding: 6px 12px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
         flex-wrap: wrap;
+        z-index: 10;
     }
 
     .author-watermark {
         font-size: 12px;
         color: #facc15;
-        font-weight: bold;
-        letter-spacing: 0.4px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
     }
 
     .config-group {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 6px;
         flex-wrap: wrap;
         min-width: 0;
     }
 
     select, button {
-        background: #3a506b;
-        color: #fff;
-        border: 1px solid #5bc0be;
-        padding: 4px 8px;
-        border-radius: 4px;
-        font-size: 13px;
-        font-weight: bold;
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
         cursor: pointer;
         touch-action: manipulation;
+        transition: all 0.12s ease;
     }
 
     select:hover, button:hover {
-        background: #5bc0be;
-        color: #0b132b;
+        background: #38bdf8;
+        border-color: #38bdf8;
+        color: #070d1d;
     }
 
+    button:active {
+        transform: scale(0.95);
+    }
+
+    /* Telemetria estilo instrumento náutico */
     .telemetry-box {
         display: flex;
         gap: 10px;
-        background: rgba(11, 19, 43, 0.75);
-        padding: 3px 8px;
-        border-radius: 5px;
-        border: 1px solid #3a506b;
+        background: #070d1d;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid #334155;
     }
 
     .stat {
@@ -168,17 +177,19 @@
     .stat-label {
         font-size: 9px;
         color: #94a3b8;
+        font-weight: 700;
         text-transform: uppercase;
     }
 
     .stat-val {
-        font-size: 12.5px;
-        font-weight: bold;
-        color: #5bc0be;
+        font-size: 13px;
+        font-weight: 800;
+        color: #38bdf8;
+        font-variant-numeric: tabular-nums;
     }
 
     /* ======================================================
-       3. ÁREA PRINCIPAL DE SIMULAÇÃO (MAR E NAVIO)
+       3. ÁREA PRINCIPAL DO PORTO (MAR E NAVIO)
        ====================================================== */
     #main-area {
         position: relative;
@@ -186,6 +197,7 @@
         width: 100%;
         min-height: 180px;
         overflow: hidden;
+        background: #081226;
     }
 
     #portCanvas {
@@ -195,7 +207,7 @@
     }
 
     /* ======================================================
-       4. PAINEL INFERIOR DE CONTROLES (PC)
+       4. CONSOLE DE PASSADIÇO (DESKTOP)
        ====================================================== */
     #control-deck {
         width: 100%;
@@ -203,26 +215,27 @@
         flex: 0 0 auto;
         height: auto !important;
         min-height: 245px;
-        background: #1c2541;
-        border-top: 2px solid #3a506b;
-        padding: 8px 10px 10px 10px;
+        background: #0f172a;
+        border-top: 2px solid #334155;
+        padding: 10px 12px;
         display: grid !important;
         grid-template-columns: 1.15fr 1fr 1.85fr !important;
-        gap: 8px;
+        gap: 10px;
         align-items: stretch;
     }
 
     .panel-card, .tug-card {
-        background: #0b132b;
-        border: 1px solid #3a506b;
-        border-radius: 5px;
-        padding: 7px 8px;
+        background: #131c31;
+        border: 1px solid #28354f;
+        border-radius: 8px;
+        padding: 8px 10px;
         width: 100%;
         min-width: 0;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 4px;
+        gap: 6px;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
     }
 
     #ship-controls, #mooring-controls {
@@ -235,12 +248,13 @@
     }
 
     .panel-title, .tug-header {
-        font-size: 11.5px;
-        font-weight: bold;
-        color: #5bc0be;
+        font-size: 11px;
+        font-weight: 800;
+        color: #38bdf8;
         text-transform: uppercase;
-        border-bottom: 1px solid #1c2541;
-        padding-bottom: 2px;
+        letter-spacing: 0.6px;
+        border-bottom: 1px solid #1e293b;
+        padding-bottom: 4px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -255,31 +269,54 @@
     .slider-header {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
-        color: #cbd5e1;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #e2e8f0;
     }
 
+    /* Sliders estilo alavanca náutica */
     input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
         width: 100%;
-        height: 15px;
-        accent-color: #5bc0be;
+        height: 10px;
+        background: #070d1d;
+        border-radius: 99px;
+        border: 1px solid #334155;
+        outline: none;
         cursor: pointer;
         touch-action: pan-x;
     }
 
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #38bdf8;
+        border: 2px solid #ffffff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+        cursor: pointer;
+    }
+
     .btn-mini-group {
         display: flex;
-        gap: 4px;
+        gap: 5px;
         align-items: stretch;
     }
 
     .btn-mini-group button,
     #ship-controls button {
         flex: 1;
-        min-height: 32px;
-        font-size: 13.5px !important;
-        font-weight: bold;
+        min-height: 34px;
+        font-size: 13px !important;
+        font-weight: 800;
         padding: 4px;
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #f8fafc;
+        border-radius: 6px;
     }
 
     /* Grade de Amarração (Espias) */
@@ -295,43 +332,45 @@
     .mooring-grid button {
         width: 100%;
         height: 100%;
-        min-height: 36px;
+        min-height: 38px;
         padding: 4px;
-        font-size: 14.5px !important;
-        font-weight: bold;
+        font-size: 13.5px !important;
+        font-weight: 800;
         background: #1e293b;
-        border: 1px solid #475569;
+        border: 1.5px solid #475569;
         color: #94a3b8;
-        border-radius: 4px;
+        border-radius: 6px;
         text-align: center;
     }
 
     .btn-line.ready {
+        background: rgba(250, 204, 21, 0.15);
         border-color: #facc15;
-        color: #facc15;
-        animation: pulse 1.5s infinite;
+        color: #fde047;
+        animation: pulse 1.4s infinite;
     }
 
     .btn-line.secured {
         background: #15803d;
         border-color: #4ade80;
-        color: #fff;
+        color: #ffffff;
+        box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
         animation: none;
     }
 
     @keyframes pulse {
         0%, 100% { opacity: 1; }
-        50% { opacity: 0.6; }
+        50% { opacity: 0.65; }
     }
 
-    /* Rebocadores (PC) */
+    /* Rebocadores (Desktop) */
     #tugs-container {
         width: 100% !important;
         height: 100%;
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         grid-template-rows: repeat(2, 1fr) !important;
-        gap: 6px;
+        gap: 8px;
     }
 
     .tug-card.disabled {
@@ -342,30 +381,31 @@
     .tug-actions-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 4px;
+        gap: 5px;
     }
 
     .tug-actions-row {
         display: flex;
-        gap: 4px;
+        gap: 5px;
     }
 
     .btn-tug,
     .tug-card button {
         flex: 1;
-        min-height: 31px;
-        padding: 4px 3px;
-        font-size: 13.5px !important;
-        font-weight: bold;
-        background: #1c2541;
+        min-height: 32px;
+        padding: 4px;
+        font-size: 13px !important;
+        font-weight: 800;
+        background: #1e293b;
         border: 1px solid #475569;
-        color: #cbd5e1;
+        color: #e2e8f0;
+        border-radius: 6px;
     }
 
-    .btn-tug.active-push { background: #ea580c; border-color: #fdba74; color: #fff; }
-    .btn-tug.active-pull { background: #0284c7; border-color: #7dd3fc; color: #fff; }
-    .btn-tug.active-long { background: #7c3aed; border-color: #c4b5fd; color: #fff; }
-    .btn-tug.active-stop { background: #334155; border-color: #94a3b8; color: #fff; }
+    .btn-tug.active-push { background: #ea580c; border-color: #fdba74; color: #fff; box-shadow: 0 0 8px rgba(234,88,12,0.5); }
+    .btn-tug.active-pull { background: #0284c7; border-color: #7dd3fc; color: #fff; box-shadow: 0 0 8px rgba(2,132,199,0.5); }
+    .btn-tug.active-long { background: #7c3aed; border-color: #c4b5fd; color: #fff; box-shadow: 0 0 8px rgba(124,58,237,0.5); }
+    .btn-tug.active-stop { background: #475569; border-color: #cbd5e1; color: #fff; }
 
     /* ======================================================
        5. JANELA MODAL E CERTIFICADO DA MANOBRA
@@ -581,74 +621,63 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR PROPORCIONAL (SEM CORTAR CAIS/NAVIO)
+       7. REDESENHO MOBILE INTERATIVO (TELA DIVIDIDA + SLIDE)
+       Topo compacto + Mar 45% + Console Touch em baixo 55%
        ====================================================== */
-    @media (max-width: 1100px) {
-        .intro-box {
-            padding: 22px;
-            width: 90%;
-            max-width: 640px;
-        }
-
-        .intro-title {
-            font-size: 28px;
-        }
-
-        .intro-desc {
-            font-size: 16px;
-        }
-
-        .btn-start {
-            font-size: 20px;
-            padding: 15px 34px;
-        }
-
+    @media (max-width: 1024px) {
         #top-bar {
-            padding: 8px 10px;
-            gap: 6px;
+            padding: 6px 8px;
+            gap: 5px;
+            background: #0b132b;
         }
 
         .author-watermark {
-            width: 100%;
-            font-size: 16px;
+            display: none; /* Libera espaço no topo do celular para os controles */
         }
 
         .config-group {
             width: 100%;
-            gap: 6px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
         }
 
         .config-group select,
         .config-group button {
-            min-height: 48px !important;
-            font-size: 17px !important;
-            padding: 8px 12px !important;
+            width: 100%;
+            min-height: 38px !important;
+            font-size: 12px !important;
+            padding: 4px 6px !important;
             border-radius: 6px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
         }
 
         .telemetry-box {
             width: 100%;
             display: grid !important;
             grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 4px;
-            padding: 6px;
+            gap: 2px;
+            padding: 4px 6px;
+            background: #131c31;
         }
 
         .stat-label {
-            font-size: 12px !important;
+            font-size: 8.5px !important;
         }
 
         .stat-val {
-            font-size: 17px !important;
+            font-size: 12.5px !important;
         }
 
-        /* Área do mar proporcional (44% da tela) sem distorcer nem cortar o cais */
+        /* Área do mar: 42% da altura da tela, centralizada e nítida */
         #main-area {
-            flex: 0 0 44dvh !important;
-            height: 44dvh !important;
-            min-height: 260px !important;
-            max-height: 48dvh !important;
-            overflow: hidden !important;
+            flex: 0 0 42dvh !important;
+            height: 42dvh !important;
+            min-height: 200px !important;
+            max-height: 45dvh !important;
+            border-bottom: 2px solid #38bdf8;
         }
 
         #portCanvas {
@@ -657,7 +686,7 @@
             transform: none !important;
         }
 
-        /* Painel inferior proporcional (restante da tela) */
+        /* Console inferior: cartões largos estilo "App" com encaixe magnético (scroll-snap) */
         #control-deck {
             flex: 1 1 auto !important;
             display: flex !important;
@@ -666,88 +695,153 @@
             height: auto !important;
             min-height: 0 !important;
             max-height: none !important;
-            padding: 10px !important;
+            padding: 10px 12px !important;
             gap: 12px !important;
             overflow-x: auto !important;
-            overflow-y: auto !important;
+            overflow-y: hidden !important;
+            scroll-snap-type: x mandatory;
             -webkit-overflow-scrolling: touch;
+            background: #070d1d;
         }
 
         .panel-card, .tug-card {
-            padding: 12px !important;
+            scroll-snap-align: start;
+            padding: 10px 12px !important;
             gap: 8px !important;
-            border-radius: 8px;
+            border-radius: 12px;
+            border: 1.5px solid #334155;
+            background: #11192e;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
         }
 
         .panel-title, .tug-header, .slider-header {
-            font-size: 16.5px !important;
+            font-size: 13px !important;
         }
 
+        /* Cada cartão ocupa ~86% da largura da tela para mostrar uma pontinha do próximo cartão */
         #ship-controls {
-            flex: 0 0 380px !important;
-            width: 380px !important;
+            flex: 0 0 86vw !important;
+            width: 86vw !important;
+            max-width: 420px !important;
         }
 
         #mooring-controls {
-            flex: 0 0 380px !important;
-            width: 380px !important;
+            flex: 0 0 86vw !important;
+            width: 86vw !important;
+            max-width: 420px !important;
         }
 
+        /* Rebocadores em carrossel individual grande e super fácil de tocar */
         #tugs-container {
-            flex: 0 0 780px !important;
-            width: 780px !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            grid-template-rows: repeat(2, 1fr) !important;
-            gap: 10px !important;
+            flex: 0 0 auto !important;
+            width: auto !important;
+            display: flex !important;
+            flex-direction: row !important;
+            gap: 12px !important;
         }
 
-        /* Botões proporcionais: grandes para tocar e ler sem esmagar o mar */
+        .tug-card {
+            flex: 0 0 78vw !important;
+            width: 78vw !important;
+            max-width: 360px !important;
+            height: 100% !important;
+        }
+
+        /* Botões grandes, legíveis e táteis */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
         .tug-card button,
         .btn-line,
         .btn-tug {
-            min-height: 54px !important;
-            font-size: 19px !important;
-            font-weight: bold !important;
-            padding: 8px 8px !important;
-            border-radius: 6px;
+            min-height: 46px !important;
+            font-size: 15px !important;
+            font-weight: 800 !important;
+            padding: 8px 6px !important;
+            border-radius: 8px;
             line-height: 1.15 !important;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.35);
         }
 
+        /* Alavancas de potência e leme grossas para o dedo */
         input[type="range"] {
-            height: 38px !important;
+            height: 16px !important;
+            margin: 4px 0 !important;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            width: 30px !important;
+            height: 30px !important;
         }
 
         #vhf-radio-box {
-            max-width: 80vw !important;
-            font-size: 14px !important;
+            max-width: 75vw !important;
+            font-size: 11px !important;
             bottom: 6px !important;
             right: 6px !important;
-            padding: 6px 10px !important;
+            padding: 5px 8px !important;
         }
 
         #treino-banner {
-            max-width: 95vw;
-            font-size: 14px !important;
-            padding: 5px 10px !important;
+            max-width: 94vw;
+            font-size: 11.5px !important;
+            padding: 4px 8px !important;
             white-space: normal !important;
             line-height: 1.2;
         }
     }
+
+    /* Celular na horizontal (Modo Paisagem - ideal para manobrar) */
+    @media (orientation: landscape) and (max-height: 500px) {
+        #top-bar {
+            padding: 3px 8px;
+        }
+
+        .config-group {
+            display: flex;
+            width: auto;
+        }
+
+        .config-group select,
+        .config-group button {
+            min-height: 30px !important;
+            font-size: 11px !important;
+            width: auto;
+        }
+
+        .telemetry-box {
+            width: auto;
+            display: flex !important;
+        }
+
+        #main-area {
+            flex: 1 1 0 !important;
+            height: auto !important;
+            min-height: 120px !important;
+        }
+
+        #control-deck {
+            flex: 0 0 46vh !important;
+            height: 46vh !important;
+            padding: 6px 8px !important;
+        }
+
+        #ship-controls, #mooring-controls {
+            flex: 0 0 280px !important;
+            width: 280px !important;
+        }
+
+        .tug-card {
+            flex: 0 0 250px !important;
+            width: 250px !important;
+        }
+
+        #control-deck button {
+            min-height: 34px !important;
+            font-size: 12.5px !important;
+        }
+    }
 </style>
-
-
-
-
-
-
-
-
-
-
-
 
 </head>
 <body>
