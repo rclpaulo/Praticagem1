@@ -581,82 +581,83 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR (ATIVA AUTOMATICAMENTE EM TELA DE 980PX)
+       7. MODO CELULAR PROPORCIONAL (SEM CORTAR CAIS/NAVIO)
        ====================================================== */
     @media (max-width: 1100px) {
         .intro-box {
-            padding: 25px;
+            padding: 22px;
             width: 90%;
-            max-width: 650px;
+            max-width: 640px;
         }
 
         .intro-title {
-            font-size: 32px;
+            font-size: 28px;
         }
 
         .intro-desc {
-            font-size: 18px;
+            font-size: 16px;
         }
 
         .btn-start {
-            font-size: 24px;
-            padding: 18px 40px;
+            font-size: 20px;
+            padding: 15px 34px;
         }
 
         #top-bar {
-            padding: 10px 12px;
-            gap: 8px;
+            padding: 8px 10px;
+            gap: 6px;
         }
 
         .author-watermark {
             width: 100%;
-            font-size: 18px;
+            font-size: 16px;
         }
 
         .config-group {
             width: 100%;
-            gap: 8px;
+            gap: 6px;
         }
 
         .config-group select,
         .config-group button {
-            min-height: 62px !important;
-            font-size: 21px !important;
-            padding: 10px 14px !important;
-            border-radius: 8px;
+            min-height: 48px !important;
+            font-size: 17px !important;
+            padding: 8px 12px !important;
+            border-radius: 6px;
         }
 
         .telemetry-box {
             width: 100%;
             display: grid !important;
             grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 6px;
-            padding: 8px;
+            gap: 4px;
+            padding: 6px;
         }
 
         .stat-label {
-            font-size: 14px !important;
+            font-size: 12px !important;
         }
 
         .stat-val {
-            font-size: 21px !important;
+            font-size: 17px !important;
         }
 
-        /* Área do mar reduzida (32% da tela) com zoom 1.7x nos navios */
+        /* Área do mar proporcional (44% da tela) sem distorcer nem cortar o cais */
         #main-area {
-            flex: 0 0 32dvh !important;
-            height: 32dvh !important;
-            min-height: 220px !important;
-            max-height: 35dvh !important;
+            flex: 0 0 44dvh !important;
+            height: 44dvh !important;
+            min-height: 260px !important;
+            max-height: 48dvh !important;
             overflow: hidden !important;
         }
 
         #portCanvas {
-            transform: scale(1.7);
-            transform-origin: center center;
+            width: 100% !important;
+            height: 100% !important;
+            transform: none !important;
         }
 
-        /* Painel inferior ocupa todo o restante da metade de baixo */
+        /* Painel inferior proporcional (restante da tela) */
         #control-deck {
             flex: 1 1 auto !important;
             display: flex !important;
@@ -665,77 +666,78 @@
             height: auto !important;
             min-height: 0 !important;
             max-height: none !important;
-            padding: 14px !important;
-            gap: 16px !important;
+            padding: 10px !important;
+            gap: 12px !important;
             overflow-x: auto !important;
             overflow-y: auto !important;
             -webkit-overflow-scrolling: touch;
         }
 
         .panel-card, .tug-card {
-            padding: 16px !important;
-            gap: 12px !important;
-            border-radius: 10px;
+            padding: 12px !important;
+            gap: 8px !important;
+            border-radius: 8px;
         }
 
         .panel-title, .tug-header, .slider-header {
-            font-size: 20px !important;
+            font-size: 16.5px !important;
         }
 
         #ship-controls {
-            flex: 0 0 460px !important;
-            width: 460px !important;
+            flex: 0 0 380px !important;
+            width: 380px !important;
         }
 
         #mooring-controls {
-            flex: 0 0 460px !important;
-            width: 460px !important;
+            flex: 0 0 380px !important;
+            width: 380px !important;
         }
 
         #tugs-container {
-            flex: 0 0 920px !important;
-            width: 920px !important;
+            flex: 0 0 780px !important;
+            width: 780px !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             grid-template-rows: repeat(2, 1fr) !important;
-            gap: 14px !important;
+            gap: 10px !important;
         }
 
-        /* Botões gigantes com fontes bem legíveis no celular */
+        /* Botões proporcionais: grandes para tocar e ler sem esmagar o mar */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
         .tug-card button,
         .btn-line,
         .btn-tug {
-            min-height: 85px !important;
-            font-size: 24px !important;
+            min-height: 54px !important;
+            font-size: 19px !important;
             font-weight: bold !important;
-            padding: 12px 10px !important;
-            border-radius: 8px;
-            line-height: 1.2 !important;
+            padding: 8px 8px !important;
+            border-radius: 6px;
+            line-height: 1.15 !important;
         }
 
         input[type="range"] {
-            height: 54px !important;
+            height: 38px !important;
         }
 
         #vhf-radio-box {
-            max-width: 85vw !important;
-            font-size: 16px !important;
-            bottom: 8px !important;
-            right: 8px !important;
-            padding: 8px 12px !important;
+            max-width: 80vw !important;
+            font-size: 14px !important;
+            bottom: 6px !important;
+            right: 6px !important;
+            padding: 6px 10px !important;
         }
 
         #treino-banner {
             max-width: 95vw;
-            font-size: 16px !important;
-            padding: 6px 12px !important;
+            font-size: 14px !important;
+            padding: 5px 10px !important;
             white-space: normal !important;
-            line-height: 1.25;
+            line-height: 1.2;
         }
     }
 </style>
+
 
 
 
