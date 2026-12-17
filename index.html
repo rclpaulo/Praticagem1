@@ -415,6 +415,117 @@ body { min-height:0; overflow:hidden; }
   #control-deck { height:42vh !important; min-height:150px !important; max-height:190px !important; }
 }
 
+
+
+        /* =====================================================
+           AJUSTE MOBILE 2 — MAIS ESPAÇO PARA OS CONTROLES
+           Reduz a área visual do mar e amplia os comandos.
+           ===================================================== */
+        @media (max-width: 700px) {
+            /* Reserva mais altura da tela para os painéis inferiores. */
+            #control-deck {
+                height: 46dvh !important;
+                min-height: 300px !important;
+                max-height: 430px !important;
+                padding: 10px !important;
+                gap: 10px !important;
+                align-items: stretch !important;
+                overflow-x: auto !important;
+                overflow-y: auto !important;
+            }
+
+            /* A área do mar ocupa somente o espaço que sobra. */
+            #main-area {
+                flex: 1 1 0 !important;
+                min-height: 80px !important;
+            }
+
+            /* Painéis mais largos para acomodar botões maiores. */
+            #ship-controls {
+                width: 270px !important;
+                min-width: 270px !important;
+                flex: 0 0 270px !important;
+            }
+            #mooring-controls {
+                width: 285px !important;
+                min-width: 285px !important;
+                flex: 0 0 285px !important;
+            }
+            #tugs-container {
+                width: 480px !important;
+                min-width: 480px !important;
+                flex: 0 0 480px !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+
+            /* Botões principais: maiores e com área de toque confortável. */
+            .btn-mini,
+            .btn-line,
+            .btn-tug,
+            #control-deck button {
+                min-height: 50px !important;
+                padding: 10px 9px !important;
+                font-size: 14px !important;
+                line-height: 1.15 !important;
+                white-space: normal !important;
+                touch-action: manipulation;
+            }
+
+            /* Botões de máquinas, leme e grupos de comandos. */
+            .btn-mini-group {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 7px !important;
+            }
+            .btn-mini-group button {
+                flex: 1 1 30% !important;
+                min-width: 65px !important;
+            }
+
+            /* Texto e espaçamento dos painéis. */
+            .panel-card,
+            .tug-card {
+                padding: 12px !important;
+                gap: 9px !important;
+            }
+            .panel-title,
+            .tug-header,
+            .slider-header {
+                font-size: 14px !important;
+            }
+            input[type="range"] {
+                height: 38px !important;
+                min-height: 38px !important;
+            }
+        }
+
+        /* Celulares estreitos: mantém os painéis utilizáveis sem esmagar botões. */
+        @media (max-width: 380px) {
+            #control-deck {
+                height: 49dvh !important;
+                min-height: 290px !important;
+                max-height: 440px !important;
+            }
+            #ship-controls {
+                width: 255px !important;
+                min-width: 255px !important;
+                flex-basis: 255px !important;
+            }
+            #mooring-controls {
+                width: 270px !important;
+                min-width: 270px !important;
+                flex-basis: 270px !important;
+            }
+            .btn-mini,
+            .btn-line,
+            .btn-tug,
+            #control-deck button {
+                min-height: 48px !important;
+                font-size: 13px !important;
+            }
+        }
+
     </style>
 
 </head>
