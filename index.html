@@ -8,6 +8,7 @@
 
 
 
+
 <style>
     /* ======================================================
        1. CONFIGURAÇÕES GERAIS E TELA DE ABERTURA
@@ -102,24 +103,24 @@
     }
 
     /* ======================================================
-       2. BARRA SUPERIOR E TELEMETRIA
+       2. BARRA SUPERIOR COMPACTA (DEIXA MAIS ESPAÇO PRO MAR)
        ====================================================== */
     #top-bar {
         width: 100%;
         flex: 0 0 auto;
         background: #0f172a;
         border-bottom: 1px solid #1e293b;
-        padding: 4px 8px;
+        padding: 3px 8px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         flex-wrap: wrap;
         z-index: 10;
     }
 
     .author-watermark {
-        font-size: 11.5px;
+        font-size: 11px;
         color: #facc15;
         font-weight: 800;
     }
@@ -127,7 +128,7 @@
     .config-group {
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 4px;
         flex-wrap: wrap;
         min-width: 0;
     }
@@ -136,9 +137,9 @@
         background: #1e293b;
         color: #f8fafc;
         border: 1px solid #475569;
-        padding: 4px 8px;
-        border-radius: 5px;
-        font-size: 13px;
+        padding: 3px 7px;
+        border-radius: 4px;
+        font-size: 12.5px;
         font-weight: 700;
         cursor: pointer;
         touch-action: manipulation;
@@ -152,10 +153,10 @@
 
     .telemetry-box {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         background: #070d1d;
-        padding: 3px 8px;
-        border-radius: 5px;
+        padding: 2px 8px;
+        border-radius: 4px;
         border: 1px solid #334155;
     }
 
@@ -166,27 +167,27 @@
     }
 
     .stat-label {
-        font-size: 8.5px;
+        font-size: 8px;
         color: #94a3b8;
         font-weight: 700;
         text-transform: uppercase;
     }
 
     .stat-val {
-        font-size: 12.5px;
+        font-size: 12px;
         font-weight: 800;
         color: #38bdf8;
         font-variant-numeric: tabular-nums;
     }
 
     /* ======================================================
-       3. ÁREA PRINCIPAL DO PORTO (MAR E NAVIO)
+       3. ÁREA PRINCIPAL DO PORTO (AMPLIADA!)
        ====================================================== */
     #main-area {
         position: relative;
         flex: 1 1 0;
         width: 100%;
-        min-height: 150px;
+        min-height: 220px;
         overflow: hidden;
         background: #081226;
     }
@@ -198,20 +199,21 @@
     }
 
     /* ======================================================
-       4. PAINEL INFERIOR EM 4 COLUNAS VERTICAIS (DESKTOP)
+       4. PAINEL INFERIOR COMPACTO NA ALTURA, COM FONTES GRANDES
+       Botões mais estreitos (menores na altura) e textos grandes
        ====================================================== */
     #control-deck {
         width: 100%;
         max-width: 100%;
         flex: 0 0 auto;
         height: auto !important;
-        min-height: 255px;
+        min-height: 0 !important;
         background: #0f172a;
         border-top: 2px solid #334155;
-        padding: 6px 8px;
+        padding: 4px 6px;
         display: grid !important;
         grid-template-columns: 1.05fr 1fr 1.95fr !important;
-        gap: 6px;
+        gap: 5px;
         align-items: stretch;
         overflow: hidden !important;
     }
@@ -219,14 +221,14 @@
     .panel-card, .tug-card {
         background: #131c31;
         border: 1px solid #28354f;
-        border-radius: 5px;
-        padding: 4px 5px;
+        border-radius: 4px;
+        padding: 3px 5px;
         width: 100%;
         min-width: 0;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 3px;
+        gap: 2px;
     }
 
     #ship-controls, #mooring-controls {
@@ -239,12 +241,12 @@
     }
 
     .panel-title, .tug-header {
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 800;
         color: #38bdf8;
         text-transform: uppercase;
         border-bottom: 1px solid #1e293b;
-        padding-bottom: 2px;
+        padding-bottom: 1px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -259,29 +261,30 @@
     .slider-header {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         color: #e2e8f0;
+        line-height: 1.1;
     }
 
     input[type="range"] {
         width: 100%;
-        height: 14px;
+        height: 11px;
+        margin: 1px 0;
         accent-color: #38bdf8;
         cursor: pointer;
         touch-action: pan-x;
     }
 
+    /* Botões do Navio mais estreitos na altura e fonte maior */
     .btn-mini-group {
         display: flex;
         flex-direction: column;
-        gap: 3px;
-        flex: 1 1 auto;
+        gap: 2px;
     }
 
     #ship-controls > .btn-mini-group:first-of-type {
         flex-direction: row !important;
-        flex: 0 0 auto !important;
     }
 
     .btn-mini-group button,
@@ -289,48 +292,54 @@
         flex: 1;
         width: 100%;
         min-width: 0;
-        min-height: 28px;
-        font-size: 14px !important;
+        height: 22px !important;
+        min-height: 22px !important;
+        max-height: 24px !important;
+        font-size: 15px !important;
         font-weight: 800 !important;
-        line-height: 1.05 !important;
-        padding: 2px 3px !important;
+        line-height: 1 !important;
+        padding: 0 3px !important;
         background: #1e293b;
         border: 1px solid #475569;
         color: #f8fafc;
-        border-radius: 4px;
+        border-radius: 3px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
     }
 
+    /* Espias mais estreitas na altura e fonte bem grande preenchendo o botão */
     .mooring-grid {
         flex: 1 1 auto;
         display: grid !important;
         grid-template-columns: 1fr !important;
         grid-template-rows: repeat(6, 1fr) !important;
-        gap: 3px;
+        gap: 2px;
         margin-top: 1px;
     }
 
     .btn-line,
     .mooring-grid button {
         width: 100%;
-        height: 100%;
+        height: 23px !important;
+        min-height: 23px !important;
+        max-height: 25px !important;
         min-width: 0;
-        min-height: 28px;
-        padding: 2px 4px !important;
-        font-size: 14.5px !important;
+        padding: 0 3px !important;
+        font-size: 16px !important;
         font-weight: 800 !important;
-        line-height: 1.05 !important;
+        line-height: 1 !important;
         background: #1e293b;
-        border: 1.5px solid #475569;
-        color: #cbd5e1;
-        border-radius: 4px;
+        border: 1px solid #475569;
+        color: #e2e8f0;
+        border-radius: 3px;
         display: flex;
         align-items: center;
         justify-content: center;
         text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
     }
 
     .btn-line.ready {
@@ -352,6 +361,7 @@
         50% { opacity: 0.65; }
     }
 
+    /* Rebocadores mais estreitos na altura e fonte maior */
     #tugs-container {
         width: 100% !important;
         height: 100%;
@@ -359,7 +369,7 @@
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         grid-template-rows: repeat(2, 1fr) !important;
-        gap: 5px;
+        gap: 4px;
     }
 
     .tug-card.disabled {
@@ -372,7 +382,6 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
-        flex: 1 1 auto;
     }
 
     .btn-tug,
@@ -380,15 +389,17 @@
         flex: 1;
         width: 100%;
         min-width: 0;
-        min-height: 26px;
-        padding: 2px 3px !important;
-        font-size: 14px !important;
+        height: 21px !important;
+        min-height: 21px !important;
+        max-height: 23px !important;
+        padding: 0 3px !important;
+        font-size: 15px !important;
         font-weight: 800 !important;
-        line-height: 1.05 !important;
+        line-height: 1 !important;
         background: #1e293b;
         border: 1px solid #475569;
         color: #f1f5f9;
-        border-radius: 4px;
+        border-radius: 3px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -614,19 +625,18 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR (APITO E SOM MOVIDOS PARA O TOPO + FONTES MAXIMIZADAS)
+       7. MODO CELULAR (BOTÕES MAIS ESTREITOS, MAR MAIOR E FONTES GRANDES)
        ====================================================== */
     @media (max-width: 1024px) {
         #top-bar {
-            padding: 3px 4px;
-            gap: 3px;
+            padding: 2px 3px;
+            gap: 2px;
         }
 
         .author-watermark {
             display: none;
         }
 
-        /* Topo em 4 colunas (as 2 primeiras linhas de 4 itens + linha 3 com Som/Apito sob Records e Dia/Noturno) */
         .config-group {
             width: 100%;
             display: grid !important;
@@ -637,11 +647,12 @@
         .config-group select,
         .config-group button {
             width: 100%;
-            min-height: 32px !important;
-            font-size: 13px !important;
+            min-height: 26px !important;
+            height: 26px !important;
+            font-size: 12.5px !important;
             font-weight: 800 !important;
-            padding: 2px 2px !important;
-            line-height: 1.05 !important;
+            padding: 1px 2px !important;
+            line-height: 1 !important;
             border-radius: 3px;
         }
 
@@ -654,26 +665,26 @@
         }
 
         .stat-label {
-            font-size: 8px !important;
+            font-size: 7.5px !important;
         }
 
         .stat-val {
-            font-size: 12px !important;
+            font-size: 11.5px !important;
         }
 
-        /* Área do mar */
+        /* Área do mar bem maior (52% da tela) */
         #main-area {
-            flex: 1 1 37% !important;
-            height: 37% !important;
-            min-height: 125px !important;
+            flex: 1 1 52% !important;
+            height: 52% !important;
+            min-height: 180px !important;
         }
 
-        /* Painel inferior dividido em 4 colunas verticais iguais */
+        /* Painel inferior mais estreito (48% da tela) */
         #control-deck {
-            flex: 0 0 63% !important;
-            height: 63% !important;
-            min-height: 325px !important;
-            max-height: 67dvh !important;
+            flex: 0 0 48% !important;
+            height: 48% !important;
+            min-height: 240px !important;
+            max-height: 50dvh !important;
             width: 100% !important;
             padding: 2px !important;
             display: grid !important;
@@ -684,30 +695,29 @@
 
         .panel-card, .tug-card {
             padding: 2px !important;
-            gap: 2px !important;
+            gap: 1px !important;
             border-radius: 3px;
             min-width: 0 !important;
             overflow: hidden;
         }
 
         .panel-title, .tug-header {
-            font-size: 9px !important;
-            padding-bottom: 1px;
+            font-size: 8.5px !important;
+            padding-bottom: 0;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .slider-header {
-            font-size: 9px !important;
+            font-size: 8.5px !important;
         }
 
         input[type="range"] {
-            height: 12px !important;
+            height: 10px !important;
             margin: 0 !important;
         }
 
-        /* Coluna 1 agora fica 100% livre para Máquinas (Atrás/Pare/Avante) e Leme (BB35/Meio/BE35) bem altos */
         #ship-controls {
             display: flex !important;
             flex-direction: column !important;
@@ -717,21 +727,19 @@
         .btn-mini-group {
             display: flex !important;
             flex-direction: column !important;
-            gap: 2px !important;
+            gap: 1.5px !important;
             flex: 1 1 auto !important;
         }
 
-        /* Coluna 2: 6 Espias empilhadas de cima a baixo */
         .mooring-grid {
             display: grid !important;
             grid-template-columns: 1fr !important;
             grid-template-rows: repeat(6, 1fr) !important;
-            gap: 2px !important;
+            gap: 1.5px !important;
             margin-top: 0 !important;
             flex: 1 1 auto !important;
         }
 
-        /* Colunas 3 e 4: Rebocadores com Empurrar / Parar / Puxar empilhados */
         #tugs-container {
             display: grid !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -743,11 +751,11 @@
         .tug-actions-row {
             display: flex !important;
             flex-direction: column !important;
-            gap: 2px !important;
+            gap: 1.5px !important;
             flex: 1 1 auto !important;
         }
 
-        /* Fonte maximizada (15.5px) preenchendo toda a área útil dos botões */
+        /* Botões estreitos na altura, com fontes grandes preenchendo toda a largura */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
@@ -755,10 +763,11 @@
         .btn-line,
         .btn-tug {
             min-height: 0 !important;
+            max-height: none !important;
             height: 100% !important;
             width: 100% !important;
-            padding: 1px 2px !important;
-            font-size: 15.5px !important;
+            padding: 0 2px !important;
+            font-size: 16.5px !important;
             font-weight: 800 !important;
             line-height: 1.0 !important;
             letter-spacing: -0.3px;
@@ -788,6 +797,41 @@
         }
     }
 </style>
+
+<script>
+    /* Move automaticamente os botões de Som e Apito para a barra superior no celular,
+       posicionando-os nas colunas 3 e 4 (abaixo de Records e Dia/Noturno) */
+    document.addEventListener("DOMContentLoaded", function () {
+        const configGroup = document.querySelector("#top-bar .config-group");
+        const shipControls = document.getElementById("ship-controls");
+        if (!configGroup || !shipControls) return;
+
+        const topBtnGroup = shipControls.querySelector(".btn-mini-group");
+        if (topBtnGroup) {
+            const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
+            const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
+            const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
+
+            const spacer1 = document.createElement("span");
+            const spacer2 = document.createElement("span");
+            spacer1.className = "mobile-top-spacer";
+            spacer2.className = "mobile-top-spacer";
+
+            configGroup.appendChild(spacer1);
+            configGroup.appendChild(spacer2);
+            if (btnSom) {
+                btnSom.classList.add("moved-top-btn");
+                configGroup.appendChild(btnSom);
+            }
+            if (btnApito) {
+                btnApito.classList.add("moved-top-btn");
+                configGroup.appendChild(btnApito);
+            }
+            topBtnGroup.style.display = "none";
+        }
+    });
+</script>
+
 
 <script>
     /* Move automaticamente os botões de Som e Apito para a barra superior no celular,
