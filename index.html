@@ -5,11 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Simulador de manobras de praticagem - Cmte. Paulo Leite</title>
     
-
-
-
-
-
 <style>
     /* ======================================================
        1. CONFIGURAÇÕES GERAIS E TELA DE ABERTURA
@@ -815,31 +810,47 @@
             line-height: 1.15;
         }
     }
-/* Ajuste global de fontes (+30%) para Celulares e Tablets */
+/* Ajuste fino de fontes (+30% topo / +20% restante) e VHF estendido */
 @media (max-width: 1024px) {
   html {
-    font-size: 23.5px !important; 
+    font-size: 28px !important; 
   }
 
+  /* Restante da tela (+20% sobre o anterior) */
   body, button, input, select, span, p, div, label {
-    font-size: clamp(19.5px, 4.9vw, 26px) !important;
-    line-height: 1.3;
+    font-size: clamp(23.5px, 5.9vw, 31px) !important;
+    line-height: 1.25;
   }
 
-  /* Títulos e cabeçalhos dos painéis */
+  /* Títulos e cabeçalhos (+20%) */
   h1, h2, h3, .modal-title, .panel-header {
-    font-size: clamp(24.5px, 6.2vw, 34px) !important;
+    font-size: clamp(29.5px, 7.5vw, 41px) !important;
   }
 
-  /* Botões de comando e controles de toque */
+  /* Botões de comando (+20%) */
   button, .btn, .control-btn {
-    font-size: clamp(21px, 5.2vw, 27.5px) !important;
-    padding: 12px 16px;
+    font-size: clamp(25px, 6.2vw, 33px) !important;
+    padding: 12px 14px;
   }
 
-  /* Textos pequenos de telemetria, bússola ou etiquetas */
+  /* Etiquetas e unidades (+20%) */
   small, .badge, .label-mini, .telemetry-unit {
-    font-size: clamp(17px, 4.2vw, 21px) !important;
+    font-size: clamp(20.5px, 5vw, 25px) !important;
+  }
+
+  /* Painel Superior (+30% sobre o anterior) */
+  header, .top-bar, .hud-top, .telemetry-bar, #top-panel,
+  header *, .top-bar *, .hud-top *, .telemetry-bar *, #top-panel * {
+    font-size: clamp(25.5px, 6.4vw, 34px) !important;
+  }
+
+  /* Painel VHF estendido horizontalmente */
+  .vhf-panel, .radio-panel, #vhf, #vhf-container, [class*="vhf"] {
+    width: 96vw !important;
+    max-width: 96vw !important;
+    left: 2vw !important;
+    right: 2vw !important;
+    box-sizing: border-box !important;
   }
 }
 
