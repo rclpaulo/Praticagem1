@@ -9,6 +9,7 @@
 
 
 
+
 <style>
     /* ======================================================
        1. CONFIGURAÇÕES GERAIS E TELA DE ABERTURA
@@ -103,7 +104,7 @@
     }
 
     /* ======================================================
-       2. BARRA SUPERIOR COMPACTA (DEIXA MAIS ESPAÇO PRO MAR)
+       2. BARRA SUPERIOR COMPACTA
        ====================================================== */
     #top-bar {
         width: 100%;
@@ -181,13 +182,13 @@
     }
 
     /* ======================================================
-       3. ÁREA PRINCIPAL DO PORTO (AMPLIADA!)
+       3. ÁREA PRINCIPAL DO PORTO (MAR E NAVIO)
        ====================================================== */
     #main-area {
         position: relative;
         flex: 1 1 0;
         width: 100%;
-        min-height: 220px;
+        min-height: 200px;
         overflow: hidden;
         background: #081226;
     }
@@ -199,8 +200,7 @@
     }
 
     /* ======================================================
-       4. PAINEL INFERIOR COMPACTO NA ALTURA, COM FONTES GRANDES
-       Botões mais estreitos (menores na altura) e textos grandes
+       4. PAINEL INFERIOR EM 4 COLUNAS VERTICAIS (DESKTOP)
        ====================================================== */
     #control-deck {
         width: 100%;
@@ -276,7 +276,6 @@
         touch-action: pan-x;
     }
 
-    /* Botões do Navio mais estreitos na altura e fonte maior */
     .btn-mini-group {
         display: flex;
         flex-direction: column;
@@ -309,7 +308,6 @@
         text-align: center;
     }
 
-    /* Espias mais estreitas na altura e fonte bem grande preenchendo o botão */
     .mooring-grid {
         flex: 1 1 auto;
         display: grid !important;
@@ -361,7 +359,6 @@
         50% { opacity: 0.65; }
     }
 
-    /* Rebocadores mais estreitos na altura e fonte maior */
     #tugs-container {
         width: 100% !important;
         height: 100%;
@@ -625,7 +622,7 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR (BOTÕES MAIS ESTREITOS, MAR MAIOR E FONTES GRANDES)
+       7. MODO CELULAR (COLUNA 1 PREENCHIDA + NOMES MAIORES)
        ====================================================== */
     @media (max-width: 1024px) {
         #top-bar {
@@ -647,9 +644,9 @@
         .config-group select,
         .config-group button {
             width: 100%;
-            min-height: 26px !important;
-            height: 26px !important;
-            font-size: 12.5px !important;
+            min-height: 28px !important;
+            height: 28px !important;
+            font-size: 13.5px !important;
             font-weight: 800 !important;
             padding: 1px 2px !important;
             line-height: 1 !important;
@@ -665,97 +662,119 @@
         }
 
         .stat-label {
-            font-size: 7.5px !important;
+            font-size: 8.5px !important;
         }
 
         .stat-val {
-            font-size: 11.5px !important;
+            font-size: 13px !important;
         }
 
-        /* Área do mar bem maior (52% da tela) */
+        /* Área do mar ampla */
         #main-area {
-            flex: 1 1 52% !important;
-            height: 52% !important;
+            flex: 1 1 51% !important;
+            height: 51% !important;
             min-height: 180px !important;
         }
 
-        /* Painel inferior mais estreito (48% da tela) */
+        /* Painel inferior dividido em 4 colunas verticais */
         #control-deck {
-            flex: 0 0 48% !important;
-            height: 48% !important;
-            min-height: 240px !important;
-            max-height: 50dvh !important;
+            flex: 0 0 49% !important;
+            height: 49% !important;
+            min-height: 250px !important;
+            max-height: 51dvh !important;
             width: 100% !important;
             padding: 2px !important;
             display: grid !important;
-            grid-template-columns: 1fr 1fr 2fr !important;
+            grid-template-columns: 1.08fr 1.02fr 1.9fr !important;
             gap: 2px !important;
             overflow: hidden !important;
         }
 
         .panel-card, .tug-card {
             padding: 2px !important;
-            gap: 1px !important;
+            gap: 2px !important;
             border-radius: 3px;
             min-width: 0 !important;
             overflow: hidden;
         }
 
         .panel-title, .tug-header {
-            font-size: 8.5px !important;
-            padding-bottom: 0;
+            font-size: 10px !important;
+            padding-bottom: 1px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .slider-header {
-            font-size: 8.5px !important;
+            font-size: 10.5px !important;
+            flex: 0 0 auto !important;
         }
 
         input[type="range"] {
-            height: 10px !important;
-            margin: 0 !important;
+            height: 14px !important;
+            margin: 1px 0 !important;
+            flex: 0 0 auto !important;
         }
 
+        /* COLUNA 1: Estica Máquinas e Leme igualmente para ocupar 100% do espaço vazio */
         #ship-controls {
             display: flex !important;
             flex-direction: column !important;
             justify-content: space-between !important;
+            height: 100% !important;
         }
 
-        .btn-mini-group {
+        #ship-controls > div {
             display: flex !important;
             flex-direction: column !important;
-            gap: 1.5px !important;
-            flex: 1 1 auto !important;
+            flex: 1 1 50% !important;
+            justify-content: space-between !important;
+            gap: 2px !important;
         }
 
+        #ship-controls > div:first-of-type + div {
+            display: none !important;
+        }
+
+        #ship-controls .btn-mini-group {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            grid-template-rows: repeat(3, 1fr) !important;
+            gap: 2px !important;
+            flex: 1 1 auto !important;
+            height: 100% !important;
+        }
+
+        /* COLUNA 2: 6 Espias empilhadas ocupando toda a altura */
         .mooring-grid {
             display: grid !important;
             grid-template-columns: 1fr !important;
             grid-template-rows: repeat(6, 1fr) !important;
-            gap: 1.5px !important;
+            gap: 2px !important;
             margin-top: 0 !important;
             flex: 1 1 auto !important;
+            height: 100% !important;
         }
 
+        /* COLUNAS 3 E 4: Rebocadores em 2x2 */
         #tugs-container {
             display: grid !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             grid-template-rows: repeat(2, 1fr) !important;
             gap: 2px !important;
+            height: 100% !important;
         }
 
         .tug-actions-grid,
         .tug-actions-row {
             display: flex !important;
             flex-direction: column !important;
-            gap: 1.5px !important;
+            gap: 2px !important;
             flex: 1 1 auto !important;
         }
 
-        /* Botões estreitos na altura, com fontes grandes preenchendo toda a largura */
+        /* Nomes maiores preenchendo toda a largura dos botões no celular */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
@@ -767,10 +786,10 @@
             height: 100% !important;
             width: 100% !important;
             padding: 0 2px !important;
-            font-size: 16.5px !important;
+            font-size: 18px !important;
             font-weight: 800 !important;
             line-height: 1.0 !important;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.4px;
             border-radius: 3px;
             display: flex !important;
             align-items: center !important;
@@ -782,7 +801,7 @@
 
         #vhf-radio-box {
             max-width: 72vw !important;
-            font-size: 9.5px !important;
+            font-size: 10px !important;
             bottom: 3px !important;
             right: 3px !important;
             padding: 3px 5px !important;
@@ -790,13 +809,48 @@
 
         #treino-banner {
             max-width: 94vw;
-            font-size: 10px !important;
+            font-size: 10.5px !important;
             padding: 2px 6px !important;
             white-space: normal !important;
             line-height: 1.15;
         }
     }
 </style>
+
+<script>
+    /* Move os botões de Som e Apito para a barra superior no celular
+       e garante que os blocos de Máquinas e Leme preencham 100% da Coluna 1 */
+    document.addEventListener("DOMContentLoaded", function () {
+        const configGroup = document.querySelector("#top-bar .config-group");
+        const shipControls = document.getElementById("ship-controls");
+        if (!configGroup || !shipControls) return;
+
+        const topBtnGroup = shipControls.querySelector(".btn-mini-group");
+        if (topBtnGroup) {
+            const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
+            const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
+            const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
+
+            const spacer1 = document.createElement("span");
+            const spacer2 = document.createElement("span");
+            spacer1.className = "mobile-top-spacer";
+            spacer2.className = "mobile-top-spacer";
+
+            configGroup.appendChild(spacer1);
+            configGroup.appendChild(spacer2);
+            if (btnSom) {
+                btnSom.classList.add("moved-top-btn");
+                configGroup.appendChild(btnSom);
+            }
+            if (btnApito) {
+                btnApito.classList.add("moved-top-btn");
+                configGroup.appendChild(btnApito);
+            }
+            topBtnGroup.remove();
+        }
+    });
+</script>
+
 
 <script>
     /* Move automaticamente os botões de Som e Apito para a barra superior no celular,
