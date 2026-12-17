@@ -2260,12 +2260,7 @@ requestAnimationFrame(loop);
 
 
     </script>
-    <!-- 6. Módulos complementares externos (carregados uma única vez) -->
-    <script src="vhf.js"></script>
-    <script src="recordes.js"></script> <!-- ou o nome que você deu ao arquivo 3 -->
-    <script src="treino.js"></script> <!-- ou o nome que você deu ao arquivo 4 -->
-    <script src="navios_extras.js"></script>
-    // === SISTEMA DE ÁUDIO VHF AUTOMÁTICO (TTS + EFEITO DE RÁDIO) ===
+        // === SISTEMA DE ÁUDIO VHF AUTOMÁTICO (TTS + EFEITO DE RÁDIO) ===
 const VHFVoiceSystem = {
   ativo: true,
   ultimaMensagem: "",
@@ -2346,6 +2341,12 @@ document.addEventListener("DOMContentLoaded", () => {
     observador.observe(painelVHF, { childList: true, subtree: true, characterData: true });
   }
 });
+    <!-- 6. Módulos complementares externos (carregados uma única vez) -->
+    <script src="vhf.js"></script>
+    <script src="recordes.js"></script> <!-- ou o nome que você deu ao arquivo 3 -->
+    <script src="treino.js"></script> <!-- ou o nome que você deu ao arquivo 4 -->
+    <script src="navios_extras.js"></script>
+
 
 </body>
 </html>
