@@ -815,6 +815,36 @@
             line-height: 1.15;
         }
     }
+    /* Ajuste global de fontes para Celulares e Tablets */
+@media (max-width: 1024px) {
+  html {
+    /* Aumenta a base geral caso você use unidades 'rem' */
+    font-size: 18px !important; 
+  }
+
+  body, button, input, select, span, p, div, label {
+    /* Garante que textos em 'px' fixos também cresçam */
+    font-size: clamp(15px, 3.8vw, 20px) !important;
+    line-height: 1.35;
+  }
+
+  /* Títulos e cabeçalhos dos painéis */
+  h1, h2, h3, .modal-title, .panel-header {
+    font-size: clamp(19px, 4.8vw, 26px) !important;
+  }
+
+  /* Botões de comando e controles de toque */
+  button, .btn, .control-btn {
+    font-size: clamp(16px, 4vw, 21px) !important;
+    padding: 10px 14px;
+  }
+
+  /* Textos pequenos de telemetria, bússola ou etiquetas */
+  small, .badge, .label-mini, .telemetry-unit {
+    font-size: clamp(13px, 3.2vw, 16px) !important;
+  }
+}
+
 </style>
 
 <script>
