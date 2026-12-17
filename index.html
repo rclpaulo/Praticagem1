@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
     <title>Simulador de manobras de praticagem - Cmte. Paulo Leite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <style>
     /* ======================================================
        1. CONFIGURAÇÕES GERAIS E TELA DE ABERTURA
@@ -88,7 +89,7 @@
         color: #0b132b;
         border: none;
         padding: 12px 32px;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: bold;
         border-radius: 6px;
         cursor: pointer;
@@ -200,7 +201,7 @@
         max-width: 100%;
         flex: 0 0 auto;
         height: auto !important;
-        min-height: 245px;
+        min-height: 235px;
         background: #1c2541;
         border-top: 2px solid #3a506b;
         padding: 8px 10px 10px 10px;
@@ -233,7 +234,7 @@
     }
 
     .panel-title, .tug-header {
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: bold;
         color: #5bc0be;
         text-transform: uppercase;
@@ -253,13 +254,13 @@
     .slider-header {
         display: flex;
         justify-content: space-between;
-        font-size: 11px;
+        font-size: 10.5px;
         color: #cbd5e1;
     }
 
     input[type="range"] {
         width: 100%;
-        height: 16px;
+        height: 15px;
         accent-color: #5bc0be;
         cursor: pointer;
         touch-action: pan-x;
@@ -274,8 +275,8 @@
     .btn-mini-group button,
     #ship-controls button {
         flex: 1;
-        min-height: 32px;
-        font-size: 12.5px;
+        min-height: 30px;
+        font-size: 12px;
         padding: 4px;
     }
 
@@ -292,7 +293,7 @@
     .mooring-grid button {
         width: 100%;
         height: 100%;
-        min-height: 36px;
+        min-height: 34px;
         padding: 4px;
         font-size: 13px;
         background: #1e293b;
@@ -349,7 +350,7 @@
     .btn-tug,
     .tug-card button {
         flex: 1;
-        min-height: 31px;
+        min-height: 29px;
         padding: 4px 3px;
         font-size: 12px;
         background: #1c2541;
@@ -424,6 +425,9 @@
         margin-top: 4px;
     }
 
+    .cert-body {
+        text-align: center;
+        font-size: 13px;
     .cert-body {
         text-align: center;
         font-size: 13px;
@@ -571,11 +575,13 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR / TOUCH (BOTÕES E FONTES AMPLIADOS)
+       7. MODO CELULAR / TOUCH
+       Reduz área do mar para 33%, aplica zoom 1.55x nos navios
+       e amplia botões e fontes para uso confortável
        ====================================================== */
-    @media (max-width: 980px), (pointer: coarse) {
+    @media (max-width: 980px), (pointer: coarse), (hover: none) {
         .intro-box {
-            padding: 20px;
+            padding: 18px;
             width: 95%;
         }
 
@@ -585,7 +591,7 @@
 
         #top-bar {
             padding: 6px 8px;
-            gap: 6px;
+            gap: 5px;
         }
 
         .author-watermark {
@@ -595,14 +601,14 @@
 
         .config-group {
             width: 100%;
-            gap: 6px;
+            gap: 5px;
         }
 
         .config-group select,
         .config-group button {
-            min-height: 46px;
-            font-size: 14.5px;
-            padding: 8px 10px;
+            min-height: 44px;
+            font-size: 13.5px;
+            padding: 7px 9px;
         }
 
         .telemetry-box {
@@ -610,34 +616,44 @@
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
             gap: 4px;
-            padding: 6px;
+            padding: 5px;
         }
 
         .stat-label {
-            font-size: 10px;
+            font-size: 9.5px;
         }
 
         .stat-val {
-            font-size: 13px;
+            font-size: 13.5px;
         }
 
+        /* Área do mar reduzida (33% da tela) com zoom visual nos navios */
         #main-area {
-            flex: 1 1 0;
-            min-height: 120px;
+            flex: 0 0 33dvh !important;
+            height: 33dvh !important;
+            min-height: 170px !important;
+            max-height: 36dvh !important;
+            overflow: hidden !important;
         }
 
-        /* Painel inferior grande com deslize horizontal suave */
+        #portCanvas {
+            transform: scale(1.55);
+            transform-origin: center center;
+        }
+
+        /* Painel inferior ocupa todo o restante da metade de baixo */
         #control-deck {
+            flex: 1 1 auto !important;
             display: flex !important;
-            flex-direction: row;
-            flex-wrap: nowrap;
-            height: 52dvh !important;
-            min-height: 365px !important;
-            max-height: 470px !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none !important;
             padding: 10px;
             gap: 12px;
-            overflow-x: auto;
-            overflow-y: auto;
+            overflow-x: auto !important;
+            overflow-y: auto !important;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -651,55 +667,54 @@
         }
 
         #ship-controls {
-            flex: 0 0 330px !important;
-            width: 330px !important;
+            flex: 0 0 310px !important;
+            width: 310px !important;
         }
 
         #mooring-controls {
-            flex: 0 0 340px !important;
-            width: 340px !important;
+            flex: 0 0 310px !important;
+            width: 310px !important;
         }
 
         #tugs-container {
-            flex: 0 0 680px !important;
-            width: 680px !important;
+            flex: 0 0 640px !important;
+            width: 640px !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             grid-template-rows: repeat(2, 1fr) !important;
             gap: 10px;
         }
 
-        /* Botões grandes (68px) com fontes bem legíveis (17.5px) */
+        /* Botões grandes e fontes nítidas ao toque */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
         .tug-card button,
         .btn-line,
         .btn-tug {
-            min-height: 68px !important;
-            font-size: 17.5px !important;
-            letter-spacing: 0.3px;
+            min-height: 58px !important;
+            font-size: 16.5px !important;
             padding: 10px 8px !important;
-            border-radius: 8px;
+            border-radius: 6px;
         }
 
         input[type="range"] {
-            height: 44px !important;
+            height: 40px !important;
         }
 
         #vhf-radio-box {
-            max-width: 78vw !important;
-            font-size: 11px !important;
-            bottom: 6px !important;
-            right: 6px !important;
-            padding: 6px 9px !important;
+            max-width: 82vw !important;
+            font-size: 11.5px !important;
+            bottom: 4px !important;
+            right: 4px !important;
+            padding: 5px 8px !important;
         }
 
         #treino-banner {
             max-width: 95vw;
             font-size: 11.5px !important;
-            padding: 5px 10px !important;
+            padding: 4px 8px !important;
             white-space: normal !important;
-            line-height: 1.25;
+            line-height: 1.2;
         }
     }
 
@@ -717,18 +732,27 @@
             display: flex;
         }
 
+        #main-area {
+            flex: 1 1 0 !important;
+            height: auto !important;
+        }
+
+        #portCanvas {
+            transform: scale(1.2);
+        }
+
         #control-deck {
-            height: 50vh !important;
-            min-height: 230px !important;
-            max-height: 290px !important;
+            flex: 0 0 48vh !important;
+            height: 48vh !important;
         }
 
         #control-deck button {
-            min-height: 48px !important;
-            font-size: 14.5px !important;
+            min-height: 44px !important;
+            font-size: 14px !important;
         }
     }
 </style>
+
 
 
 
