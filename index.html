@@ -7,6 +7,7 @@
     
 
 
+
 <style>
     /* ======================================================
        1. CONFIGURAÇÕES GERAIS E TELA DE ABERTURA
@@ -101,7 +102,7 @@
     }
 
     /* ======================================================
-       2. BARRA SUPERIOR (GRADE 4 COLUNAS + TELEMETRIA)
+       2. BARRA SUPERIOR E TELEMETRIA
        ====================================================== */
     #top-bar {
         width: 100%;
@@ -137,7 +138,7 @@
         border: 1px solid #475569;
         padding: 4px 8px;
         border-radius: 5px;
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 700;
         cursor: pointer;
         touch-action: manipulation;
@@ -197,10 +198,7 @@
     }
 
     /* ======================================================
-       4. PAINEL INFERIOR EM 4 COLUNAS VERTICAIS (CONFORME CROQUI)
-       Coluna 1: Apito/Som + Máquinas + Leme (empilhados)
-       Coluna 2: 6 Espias empilhadas (1 coluna vertical)
-       Colunas 3 e 4: Rebocadores (Empurrar / Parar / Puxar)
+       4. PAINEL INFERIOR EM 4 COLUNAS VERTICAIS (DESKTOP)
        ====================================================== */
     #control-deck {
         width: 100%;
@@ -241,7 +239,7 @@
     }
 
     .panel-title, .tug-header {
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 800;
         color: #38bdf8;
         text-transform: uppercase;
@@ -261,7 +259,7 @@
     .slider-header {
         display: flex;
         justify-content: space-between;
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 700;
         color: #e2e8f0;
     }
@@ -274,7 +272,6 @@
         touch-action: pan-x;
     }
 
-    /* Coluna 1: Apito/Som lado a lado; Máquinas e Leme empilhados */
     .btn-mini-group {
         display: flex;
         flex-direction: column;
@@ -293,7 +290,7 @@
         width: 100%;
         min-width: 0;
         min-height: 28px;
-        font-size: 13px !important;
+        font-size: 14px !important;
         font-weight: 800 !important;
         line-height: 1.05 !important;
         padding: 2px 3px !important;
@@ -307,7 +304,6 @@
         text-align: center;
     }
 
-    /* Coluna 2: Todas as 6 Espias empilhadas em 1 coluna vertical */
     .mooring-grid {
         flex: 1 1 auto;
         display: grid !important;
@@ -324,7 +320,7 @@
         min-width: 0;
         min-height: 28px;
         padding: 2px 4px !important;
-        font-size: 13.5px !important;
+        font-size: 14.5px !important;
         font-weight: 800 !important;
         line-height: 1.05 !important;
         background: #1e293b;
@@ -356,7 +352,6 @@
         50% { opacity: 0.65; }
     }
 
-    /* Colunas 3 e 4: Rebocadores com Empurrar / Parar / Puxar empilhados */
     #tugs-container {
         width: 100% !important;
         height: 100%;
@@ -387,7 +382,7 @@
         min-width: 0;
         min-height: 26px;
         padding: 2px 3px !important;
-        font-size: 13px !important;
+        font-size: 14px !important;
         font-weight: 800 !important;
         line-height: 1.05 !important;
         background: #1e293b;
@@ -619,10 +614,7 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR (EXATAMENTE COMO NO CROQUI MANUSCRITO)
-       Topo: 4 colunas x 2 linhas + Telemetria
-       Meio: Mar e Navio
-       Base: 4 Colunas verticais (Passadiço | Espias | Reb 1-3 | Reb 2-4)
+       7. MODO CELULAR (APITO E SOM MOVIDOS PARA O TOPO + FONTES MAXIMIZADAS)
        ====================================================== */
     @media (max-width: 1024px) {
         #top-bar {
@@ -634,7 +626,7 @@
             display: none;
         }
 
-        /* Topo em 4 colunas (Panamax / Berço / Atracação / Clima / Reiniciar / Noturno / Records / Guia) */
+        /* Topo em 4 colunas (as 2 primeiras linhas de 4 itens + linha 3 com Som/Apito sob Records e Dia/Noturno) */
         .config-group {
             width: 100%;
             display: grid !important;
@@ -645,8 +637,8 @@
         .config-group select,
         .config-group button {
             width: 100%;
-            min-height: 30px !important;
-            font-size: 11px !important;
+            min-height: 32px !important;
+            font-size: 13px !important;
             font-weight: 800 !important;
             padding: 2px 2px !important;
             line-height: 1.05 !important;
@@ -662,26 +654,26 @@
         }
 
         .stat-label {
-            font-size: 7.5px !important;
+            font-size: 8px !important;
         }
 
         .stat-val {
-            font-size: 11.5px !important;
+            font-size: 12px !important;
         }
 
         /* Área do mar */
         #main-area {
-            flex: 1 1 38% !important;
-            height: 38% !important;
-            min-height: 130px !important;
+            flex: 1 1 37% !important;
+            height: 37% !important;
+            min-height: 125px !important;
         }
 
         /* Painel inferior dividido em 4 colunas verticais iguais */
         #control-deck {
-            flex: 0 0 62% !important;
-            height: 62% !important;
-            min-height: 320px !important;
-            max-height: 66dvh !important;
+            flex: 0 0 63% !important;
+            height: 63% !important;
+            min-height: 325px !important;
+            max-height: 67dvh !important;
             width: 100% !important;
             padding: 2px !important;
             display: grid !important;
@@ -699,7 +691,7 @@
         }
 
         .panel-title, .tug-header {
-            font-size: 8.5px !important;
+            font-size: 9px !important;
             padding-bottom: 1px;
             white-space: nowrap;
             overflow: hidden;
@@ -707,7 +699,7 @@
         }
 
         .slider-header {
-            font-size: 8.5px !important;
+            font-size: 9px !important;
         }
 
         input[type="range"] {
@@ -715,18 +707,11 @@
             margin: 0 !important;
         }
 
-        /* Coluna 1: Apito/Som no topo; Máquinas (Atrás/Pare/Avante) e Leme (BB35/Meio/BE35) empilhados */
+        /* Coluna 1 agora fica 100% livre para Máquinas (Atrás/Pare/Avante) e Leme (BB35/Meio/BE35) bem altos */
         #ship-controls {
             display: flex !important;
             flex-direction: column !important;
             justify-content: space-between !important;
-        }
-
-        #ship-controls > .btn-mini-group:first-of-type {
-            display: flex !important;
-            flex-direction: row !important;
-            gap: 2px !important;
-            flex: 0 0 32px !important;
         }
 
         .btn-mini-group {
@@ -762,7 +747,7 @@
             flex: 1 1 auto !important;
         }
 
-        /* Fonte maximizada para ocupar toda a largura de cada célula */
+        /* Fonte maximizada (15.5px) preenchendo toda a área útil dos botões */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
@@ -772,8 +757,8 @@
             min-height: 0 !important;
             height: 100% !important;
             width: 100% !important;
-            padding: 1px !important;
-            font-size: 13px !important;
+            padding: 1px 2px !important;
+            font-size: 15.5px !important;
             font-weight: 800 !important;
             line-height: 1.0 !important;
             letter-spacing: -0.3px;
@@ -803,6 +788,41 @@
         }
     }
 </style>
+
+<script>
+    /* Move automaticamente os botões de Som e Apito para a barra superior no celular,
+       posicionando-os exatamente nas colunas 3 e 4 (abaixo de Records e Dia/Noturno) */
+    document.addEventListener("DOMContentLoaded", function () {
+        const configGroup = document.querySelector("#top-bar .config-group");
+        const shipControls = document.getElementById("ship-controls");
+        if (!configGroup || !shipControls) return;
+
+        const topBtnGroup = shipControls.querySelector(".btn-mini-group");
+        if (topBtnGroup) {
+            const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
+            const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
+            const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
+
+            const spacer1 = document.createElement("span");
+            const spacer2 = document.createElement("span");
+            spacer1.className = "mobile-top-spacer";
+            spacer2.className = "mobile-top-spacer";
+
+            configGroup.appendChild(spacer1);
+            configGroup.appendChild(spacer2);
+            if (btnSom) {
+                btnSom.classList.add("moved-top-btn");
+                configGroup.appendChild(btnSom);
+            }
+            if (btnApito) {
+                btnApito.classList.add("moved-top-btn");
+                configGroup.appendChild(btnApito);
+            }
+            topBtnGroup.style.display = "none";
+        }
+    });
+</script>
+
 
 
 
