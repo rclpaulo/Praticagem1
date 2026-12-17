@@ -526,6 +526,119 @@ body { min-height:0; overflow:hidden; }
             }
         }
 
+
+
+        /* =====================================================
+           AJUSTE MOBILE 3 — PROPORÇÃO DA TELA E CONTROLES
+           Este bloco fica por último para prevalecer sobre regras
+           antigas de compactação do painel inferior.
+           ===================================================== */
+        @media (max-width: 700px) {
+            html, body {
+                width: 100% !important;
+                height: 100% !important;
+                min-height: 100% !important;
+                overflow: hidden !important;
+            }
+            body {
+                height: 100dvh !important;
+                display: flex !important;
+                flex-direction: column !important;
+            }
+            #top-bar {
+                flex: 0 0 auto !important;
+                width: 100% !important;
+            }
+            /* O mar fica limitado ao espaço superior disponível. */
+            #main-area {
+                flex: 1 1 0 !important;
+                min-height: 0 !important;
+                height: auto !important;
+                width: 100% !important;
+                overflow: hidden !important;
+            }
+            #portCanvas {
+                display: block !important;
+                width: 100% !important;
+                height: 100% !important;
+            }
+            /* Painel ocupa quase metade da altura útil do celular. */
+            #control-deck {
+                flex: 0 0 46dvh !important;
+                height: 46dvh !important;
+                min-height: 330px !important;
+                max-height: 46dvh !important;
+                width: 100% !important;
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                align-items: stretch !important;
+                gap: 10px !important;
+                padding: 10px !important;
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                -webkit-overflow-scrolling: touch;
+            }
+            #ship-controls {
+                flex: 0 0 270px !important;
+                width: 270px !important;
+                min-width: 270px !important;
+            }
+            #mooring-controls {
+                flex: 0 0 285px !important;
+                width: 285px !important;
+                min-width: 285px !important;
+            }
+            #tugs-container {
+                flex: 0 0 480px !important;
+                width: 480px !important;
+                min-width: 480px !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                grid-auto-rows: minmax(0, 1fr) !important;
+                gap: 10px !important;
+            }
+            #control-deck .panel-card,
+            #control-deck .tug-card {
+                min-height: 0 !important;
+                padding: 12px !important;
+                gap: 9px !important;
+            }
+            #control-deck .panel-title,
+            #control-deck .tug-header,
+            #control-deck .slider-header {
+                font-size: 14px !important;
+                line-height: 1.25 !important;
+            }
+            #control-deck .btn-mini,
+            #control-deck .btn-line,
+            #control-deck .btn-tug,
+            #control-deck button {
+                min-height: 46px !important;
+                padding: 9px 8px !important;
+                font-size: 13px !important;
+                line-height: 1.2 !important;
+                white-space: normal !important;
+                touch-action: manipulation;
+            }
+            #control-deck .btn-mini-group,
+            #control-deck .tug-actions-grid,
+            #control-deck .tug-actions-row {
+                gap: 7px !important;
+                margin: 5px 0 !important;
+            }
+            #control-deck input[type="range"] {
+                height: 36px !important;
+                min-height: 36px !important;
+            }
+        }
+        @media (max-width: 380px) {
+            #control-deck {
+                flex-basis: 48dvh !important;
+                height: 48dvh !important;
+                min-height: 320px !important;
+                max-height: 48dvh !important;
+            }
+        }
+
     </style>
 
 </head>
