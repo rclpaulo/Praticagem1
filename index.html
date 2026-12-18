@@ -1588,11 +1588,23 @@ function startSimulator() {
 }
 
 function buildTugPanels(spec) {
+    // 1. Filtra o rebocador do meio caso o navio esteja configurado com 3 rebocadores
+    if (spec.tugCount === 3 && Array.isArray(spec.tugPositions)) {
+        spec.tugPositions = spec.tugPositions.filter(pos => !/meio/i.test(pos.name));
+        spec.tugCount = spec.tugPositions.length; // Passa a ser 2 (Poço de Vante e Poço de Ré)
+    }
+
     const container = document.getElementById('tugs-container');
     container.innerHTML = '';
+
     for (let i = 0; i < 4; i++) {
         if (i < spec.tugCount) {
             const pos = spec.tugPositions[i];
+
+            // 2. Extrai somente o nome da posição (ex: de "C-HARPIA (POÇO DE VANTE)" para "POÇO DE VANTE")
+            const matchPos = pos.name.match(/\(([^)]+)\)/);
+            const posLabel = matchPos ? matchPos[1].trim().toUpperCase() : pos.name.toUpperCase();
+
             let buttonsHtml = '';
             if (pos.role === 'bow') {
                 buttonsHtml = `
@@ -1620,19 +1632,20 @@ function buildTugPanels(spec) {
             }
             container.innerHTML += `
                 <div class="tug-card" id="tug-card-${i}">
-                    <div class="tug-header"><span>${pos.name}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
+                    <div class="tug-header"><span>${posLabel}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
                     ${buttonsHtml}
                     <input type="range" id="tug-pwr-${i}" min="10" max="100" step="10" value="50" oninput="setTugPower(${i},this.value)">
                 </div>`;
         } else {
             container.innerHTML += `
                 <div class="tug-card disabled">
-                    <div class="tug-header"><span>REB ${i + 1} - INDISPONÍVEL</span><span>--</span></div>
-                    <div style="font-size:10px;color:#64748b;text-align:center;margin:auto;">Não requerido para este porte</div>
+                    <div class="tug-header"><span>INDISPONÍVEL</span><span>--</span></div>
+                    <div style="font-size:10px;color:#64748b;text-align:center;margin:auto;">Não requerido</div>
                 </div>`;
         }
     }
 }
+
 
 // 5.6. INICIALIZAÇÃO E REINICIALIZAÇÃO DA SIMULAÇÃO
 function resetSimulation() {
