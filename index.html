@@ -617,7 +617,7 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR (ALINHAMENTO EXATO CONFORME WIREFRAME)
+       7. MODO CELULAR (EXATAMENTE CONFORME WIREFRAME)
        ====================================================== */
     @media (max-width: 1024px) {
         #top-bar {
@@ -629,11 +629,12 @@
             display: none;
         }
 
-        /* Grade exata de 4 colunas para o cabeçalho superior */
+        /* Grade exata de 4 colunas × 3 linhas no cabeçalho */
         .config-group {
             width: 100%;
             display: grid !important;
             grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            grid-auto-rows: 26px !important;
             gap: 2px !important;
         }
 
@@ -641,8 +642,9 @@
         .config-group button {
             width: 100% !important;
             min-width: 0 !important;
-            min-height: 26px !important;
             height: 26px !important;
+            min-height: 26px !important;
+            max-height: 26px !important;
             font-size: 11px !important;
             font-weight: 800 !important;
             padding: 0 3px !important;
@@ -651,6 +653,14 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        /* Células vazias explícitas para empurrar REBOCADORES e GUIA para as colunas 3 e 4 da linha 3 */
+        .mobile-top-spacer {
+            display: block !important;
+            width: 100%;
+            height: 26px;
+            pointer-events: none;
         }
 
         .telemetry-box {
@@ -676,7 +686,7 @@
             min-height: 160px !important;
         }
 
-        /* Painel inferior dividido em 3 áreas (Passadiço | Amarração | 4 Rebocadores) */
+        /* Painel inferior dividido em 3 áreas */
         #control-deck {
             flex: 0 0 49dvh !important;
             height: 49dvh !important;
@@ -709,11 +719,58 @@
             text-overflow: ellipsis;
         }
 
-        /* Esconde o nome longo do navio ("PETROLEIRO VLCC") na Coluna 1 para eliminar o vão vazio */
-        #ship-controls .ship-name,
-        #ship-controls > span:first-of-type,
-        #ship-controls > div:first-of-type > span:first-child:not(.slider-header *) {
+        /* ==============================================================
+           COLUNA 1 (PASSADIÇO): CONFORME DESENHO DO WIREFRAME
+           - Espaço reservado no topo para Máquinas (sem botão de máquina)
+           - Slider Máquinas -> Linha divisória -> Slider Leme -> 3 Botões de Leme
+           ============================================================== */
+        #ship-controls {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-end !important;
+            gap: 2px !important;
+        }
+
+        /* Oculta o segundo div vazio do desktop */
+        #ship-controls > div:first-of-type + div {
             display: none !important;
+        }
+
+        /* Bloco Superior (Máquinas): mantém o espaço superior e deixa o slider na base antes da linha azul */
+        #ship-controls > div:first-of-type {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-end !important;
+            flex: 1 1 50% !important;
+            min-height: 0 !important;
+            padding-bottom: 3px !important;
+            border-bottom: 2px solid #0284c7 !important; /* Linha azul divisória do wireframe */
+            gap: 2px !important;
+        }
+
+        /* Oculta botões dentro do bloco de Máquinas (deixa apenas o cabeçalho + slider) */
+        #ship-controls > div:first-of-type .btn-mini-group {
+            display: none !important;
+        }
+
+        /* Bloco Inferior (Leme): Slider no topo do bloco + 3 botões empilhados preenchendo a base */
+        #ship-controls > div:last-of-type {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            flex: 1 1 50% !important;
+            min-height: 0 !important;
+            padding-top: 2px !important;
+            gap: 2px !important;
+        }
+
+        #ship-controls > div:last-of-type .btn-mini-group {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+            gap: 2px !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
         }
 
         .slider-header {
@@ -727,32 +784,6 @@
             height: 14px !important;
             margin: 1px 0 !important;
             flex: 0 0 auto !important;
-        }
-
-        /* COLUNA 1: Máquinas (metade superior) e Leme (metade inferior) sem espaços vazios */
-        #ship-controls {
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: space-between !important;
-            gap: 3px !important;
-        }
-
-        #ship-controls > div {
-            display: flex !important;
-            flex-direction: column !important;
-            flex: 1 1 0 !important;
-            min-height: 0 !important;
-            justify-content: space-between !important;
-            gap: 2px !important;
-        }
-
-        #ship-controls .btn-mini-group {
-            display: grid !important;
-            grid-template-columns: 1fr !important;
-            grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
-            gap: 2px !important;
-            flex: 1 1 0 !important;
-            min-height: 0 !important;
         }
 
         /* COLUNA 2: 6 Espias empilhadas */
@@ -786,7 +817,6 @@
             min-height: 0 !important;
         }
 
-        /* Botões compactos e legíveis */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
@@ -840,7 +870,7 @@
         const configGroup = document.querySelector("#top-bar .config-group");
         const shipControls = document.getElementById("ship-controls");
 
-        /* 1. Move SOM e APITO para a barra superior e mantém REBOCADORES + GUIA no final da grade (canto direito) */
+        /* 1. Barra superior: garante 3 linhas de 4 colunas com REBOCADORES e GUIA nas colunas 3 e 4 da última linha */
         if (configGroup && shipControls) {
             const topBtnGroup = shipControls.querySelector(".btn-mini-group");
             if (topBtnGroup) {
@@ -855,9 +885,14 @@
                 if (btnSom) configGroup.appendChild(btnSom);
                 if (btnApito) configGroup.appendChild(btnApito);
 
-                const itemsSemFinais = Array.from(configGroup.children).filter(el => el !== btnReb && el !== btnGuia);
-                const resto = itemsSemFinais.length % 4;
-                const espacosVazios = resto === 0 ? 2 : (4 - resto + 2) % 4;
+                /* Remove antigos spacers se existirem */
+                configGroup.querySelectorAll(".mobile-top-spacer").forEach(s => s.remove());
+
+                /* Calcula exatamente quantas células faltam na última linha antes de colocar REBOCADORES e GUIA no final */
+                const itemsAntes = Array.from(configGroup.children).filter(el => el !== btnReb && el !== btnGuia);
+                const posNaLinha = itemsAntes.length % 4;
+                /* Queremos que btnReb e btnGuia ocupem as posições 2 e 3 (índices 2 e 3 da linha de 4 colunas) */
+                const espacosVazios = posNaLinha <= 2 ? (2 - posNaLinha) : (6 - posNaLinha);
 
                 for (let i = 0; i < espacosVazios; i++) {
                     const spacer = document.createElement("span");
@@ -872,21 +907,23 @@
             }
         }
 
-        /* 2. Remove o texto solto "PETROLEIRO VLCC" que cria espaço vazio acima de Máquinas */
+        /* 2. Limpa nós de texto soltos ("PETROLEIRO VLCC") na Coluna 1 */
         if (shipControls) {
             Array.from(shipControls.childNodes).forEach(node => {
                 if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "") {
                     node.textContent = "";
                 }
             });
-            shipControls.querySelectorAll("div, span, p, small").forEach(el => {
-                if (el.children.length === 0 && /petroleiro|navio|vlcc|suezmax|porta|graneleiro/i.test(el.textContent)) {
-                    el.style.display = "none";
+            shipControls.querySelectorAll("span, p, small").forEach(el => {
+                if (el.children.length === 0 && !el.closest(".slider-header") && !el.classList.contains("panel-title")) {
+                    if (/petroleiro|navio|vlcc|suezmax|porta|graneleiro/i.test(el.textContent)) {
+                        el.style.display = "none";
+                    }
                 }
             });
         }
 
-        /* 3. Substitui "C-HARPIA (PROA...)" etc. SOMENTE pelo nome da posição */
+        /* 3. Substitui os títulos dos rebocadores SOMENTE pelos nomes das posições */
         const posicoesRebocadores = [
             "PROA CENTRO",
             "POÇO DE VANTE",
@@ -914,7 +951,6 @@
 
         formatarCabecalhosRebocadores();
 
-        /* Reaplica automaticamente se o simulador atualizar o DOM durante a manobra */
         const tugsContainer = document.getElementById("tugs-container");
         if (tugsContainer) {
             const observer = new MutationObserver(formatarCabecalhosRebocadores);
@@ -922,6 +958,7 @@
         }
     });
 </script>
+
 
 
 
@@ -1003,10 +1040,10 @@
     <div id="intro-screen">
         <div class="intro-box">
             <div class="intro-badge">Treinamento de Manobras Portuárias</div>
-            <div class="intro-title">Simulador de Atracação, Desatracação e Amarração</div>
+            <div class="intro-title">Simulador de Atracação, Desatracação e Amarração de navios.</div>
             <div class="intro-author">Idealizado e Criado por Cmte. Paulo Leite</div>
             <p class="intro-desc">
-                Comande o passadiço, opere rebocadores da frota Camorim, compense os efeitos de maré e vento, conclua a faina de espias e emita o Certificado Oficial Pós-Manobra.
+                Comande o passadiço, opere rebocadores , compense os efeitos de maré e vento, conclua a faina de espias e emita o Certificado Oficial Pós-Manobra. Roda no celular, tablet ou computador.
             </p>
             <button class="btn-start" onclick="startSimulator()">Iniciar Simulação</button>
         </div>
