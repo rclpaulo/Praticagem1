@@ -1489,8 +1489,8 @@ function soundEffect(type) {
 
 // --- ESCALA RESPONSIVA DINÂMICA ---
 let SCALE = 1.35;
-        let PIER_Y = Math.round(115 * SCALE);
-        let FENDER_H = Math.round(10 * SCALE);
+let PIER_Y = Math.round(74 * SCALE); // Reduzido de 115 para 74 (sobe o cais e aumenta a área de mar)
+let FENDER_H = Math.round(9 * SCALE);
 
 
 function computeResponsiveScale() {
@@ -1507,10 +1507,10 @@ function resizeCanvas() {
     canvas.width = box.clientWidth || window.innerWidth;
     canvas.height = box.clientHeight || (window.innerHeight - 230);
     SCALE = computeResponsiveScale();
-            PIER_Y = Math.round(115 * SCALE);
-        FENDER_H = Math.round(10 * SCALE);
-
+    PIER_Y = Math.round(74 * SCALE); // Mantém o cais alto e otimiza o espaço do mar
+    FENDER_H = Math.round(9 * SCALE);
 }
+
 
 window.addEventListener('resize', () => {
     resizeCanvas();
