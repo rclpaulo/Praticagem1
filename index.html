@@ -1612,10 +1612,29 @@ function startSimulator() {
 }
 
 function buildTugPanels(spec) {
-    // 1. Filtra o rebocador do meio caso o navio esteja configurado com 3 rebocadores
+    // 1. Filtra o rebocador do meio caso ainda exista alguma configuração antiga com 3 rebocadores
     if (spec.tugCount === 3 && Array.isArray(spec.tugPositions)) {
         spec.tugPositions = spec.tugPositions.filter(pos => !/meio/i.test(pos.name));
         spec.tugCount = spec.tugPositions.length; // Passa a ser 2 (Poço de Vante e Poço de Ré)
+    }
+
+    // 2. Ordena os rebocadores de Proa a Popa:
+    //    Proa Centro -> Poço de Vante -> Poço de Ré -> Popa Centro
+    const ordemPosicao = [
+        { regex: /proa\s*centro/i, peso: 1 },
+        { regex: /po[cç]o\s*de\s*vante/i, peso: 2 },
+        { regex: /po[cç]o\s*de\s*r[eé]/i, peso: 3 },
+        { regex: /popa\s*centro/i, peso: 4 }
+    ];
+
+    if (Array.isArray(spec.tugPositions)) {
+        spec.tugPositions.sort((a, b) => {
+            const pA = ordemPosicao.find(o => o.regex.test(a.name))?.peso ?? 99;
+            const pB = ordemPosicao.find(o => o.regex.test(b.name))?.peso ?? 99;
+            if (pA !== pB) return pA - pB;
+            // Fallback pela coordenada longitudinal do casco (maior = mais a vante)
+            return (b.xRatio ?? b.x ?? 0) - (a.xRatio ?? a.x ?? 0);
+        });
     }
 
     const container = document.getElementById('tugs-container');
@@ -1625,9 +1644,12 @@ function buildTugPanels(spec) {
         if (i < spec.tugCount) {
             const pos = spec.tugPositions[i];
 
-            // 2. Extrai somente o nome da posição (ex: de "C-HARPIA (POÇO DE VANTE)" para "POÇO DE VANTE")
-            const matchPos = pos.name.match(/\(([^)]+)\)/);
-            const posLabel = matchPos ? matchPos[1].trim().toUpperCase() : pos.name.toUpperCase();
+            // 3. Formata o título como "POSIÇÃO • NOME DO REBOCADOR"
+            // Ex.: de "C-HARPIA (POÇO DE VANTE)" para "POÇO DE VANTE • C-HARPIA"
+            const matchPos = pos.name.match(/^([^(]+)\(([^)]+)\)/);
+            const tituloCard = matchPos
+                ? `${matchPos[2].trim().toUpperCase()} • ${matchPos[1].trim().toUpperCase()}`
+                : pos.name.toUpperCase();
 
             let buttonsHtml = '';
             if (pos.role === 'bow') {
@@ -1656,7 +1678,7 @@ function buildTugPanels(spec) {
             }
             container.innerHTML += `
                 <div class="tug-card" id="tug-card-${i}">
-                    <div class="tug-header"><span>${posLabel}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
+                    <div class="tug-header"><span>${tituloCard}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
                     ${buttonsHtml}
                     <input type="range" id="tug-pwr-${i}" min="10" max="100" step="10" value="50" oninput="setTugPower(${i},this.value)">
                 </div>`;
@@ -1669,6 +1691,7 @@ function buildTugPanels(spec) {
         }
     }
 }
+
 
 
 // 5.6. INICIALIZAÇÃO E REINICIALIZAÇÃO DA SIMULAÇÃO
