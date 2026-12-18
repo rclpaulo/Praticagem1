@@ -617,7 +617,7 @@
     }
 
     /* ======================================================
-       7. MODO CELULAR (COLUNA 1 PREENCHIDA + NOMES MAIORES)
+       7. MODO CELULAR (ALINHAMENTO EXATO CONFORME WIREFRAME)
        ====================================================== */
     @media (max-width: 1024px) {
         #top-bar {
@@ -629,23 +629,28 @@
             display: none;
         }
 
+        /* Grade exata de 4 colunas para o cabeçalho superior */
         .config-group {
             width: 100%;
             display: grid !important;
             grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-            gap: 2px;
+            gap: 2px !important;
         }
 
         .config-group select,
         .config-group button {
-            width: 100%;
-            min-height: 28px !important;
-            height: 28px !important;
-            font-size: 13.5px !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 26px !important;
+            height: 26px !important;
+            font-size: 11px !important;
             font-weight: 800 !important;
-            padding: 1px 2px !important;
+            padding: 0 3px !important;
             line-height: 1 !important;
             border-radius: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .telemetry-box {
@@ -657,30 +662,30 @@
         }
 
         .stat-label {
-            font-size: 8.5px !important;
+            font-size: 8px !important;
         }
 
         .stat-val {
-            font-size: 13px !important;
+            font-size: 12px !important;
         }
 
-        /* Área do mar ampla */
+        /* Área do mar */
         #main-area {
-            flex: 1 1 51% !important;
-            height: 51% !important;
-            min-height: 180px !important;
+            flex: 1 1 auto !important;
+            height: auto !important;
+            min-height: 160px !important;
         }
 
-        /* Painel inferior dividido em 4 colunas verticais */
+        /* Painel inferior dividido em 3 áreas (Passadiço | Amarração | 4 Rebocadores) */
         #control-deck {
-            flex: 0 0 49% !important;
-            height: 49% !important;
-            min-height: 250px !important;
-            max-height: 51dvh !important;
+            flex: 0 0 49dvh !important;
+            height: 49dvh !important;
+            min-height: 255px !important;
+            max-height: 380px !important;
             width: 100% !important;
             padding: 2px !important;
             display: grid !important;
-            grid-template-columns: 1.08fr 1.02fr 1.9fr !important;
+            grid-template-columns: 1.05fr 0.95fr 1.9fr !important;
             gap: 2px !important;
             overflow: hidden !important;
         }
@@ -690,20 +695,32 @@
             gap: 2px !important;
             border-radius: 3px;
             min-width: 0 !important;
+            height: 100% !important;
             overflow: hidden;
         }
 
         .panel-title, .tug-header {
-            font-size: 10px !important;
+            flex: 0 0 auto !important;
+            font-size: 9.5px !important;
             padding-bottom: 1px;
+            margin-bottom: 0;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
+        /* Esconde o nome longo do navio ("PETROLEIRO VLCC") na Coluna 1 para eliminar o vão vazio */
+        #ship-controls .ship-name,
+        #ship-controls > span:first-of-type,
+        #ship-controls > div:first-of-type > span:first-child:not(.slider-header *) {
+            display: none !important;
+        }
+
         .slider-header {
-            font-size: 10.5px !important;
+            font-size: 9.5px !important;
             flex: 0 0 auto !important;
+            margin: 0 !important;
+            white-space: nowrap;
         }
 
         input[type="range"] {
@@ -712,64 +729,64 @@
             flex: 0 0 auto !important;
         }
 
-        /* COLUNA 1: Estica Máquinas e Leme igualmente para ocupar 100% do espaço vazio */
+        /* COLUNA 1: Máquinas (metade superior) e Leme (metade inferior) sem espaços vazios */
         #ship-controls {
             display: flex !important;
             flex-direction: column !important;
             justify-content: space-between !important;
-            height: 100% !important;
+            gap: 3px !important;
         }
 
         #ship-controls > div {
             display: flex !important;
             flex-direction: column !important;
-            flex: 1 1 50% !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
             justify-content: space-between !important;
             gap: 2px !important;
-        }
-
-        #ship-controls > div:first-of-type + div {
-            display: none !important;
         }
 
         #ship-controls .btn-mini-group {
             display: grid !important;
             grid-template-columns: 1fr !important;
-            grid-template-rows: repeat(3, 1fr) !important;
+            grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
             gap: 2px !important;
-            flex: 1 1 auto !important;
-            height: 100% !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
         }
 
-        /* COLUNA 2: 6 Espias empilhadas ocupando toda a altura */
+        /* COLUNA 2: 6 Espias empilhadas */
         .mooring-grid {
             display: grid !important;
             grid-template-columns: 1fr !important;
-            grid-template-rows: repeat(6, 1fr) !important;
+            grid-template-rows: repeat(6, minmax(0, 1fr)) !important;
             gap: 2px !important;
             margin-top: 0 !important;
-            flex: 1 1 auto !important;
-            height: 100% !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
         }
 
         /* COLUNAS 3 E 4: Rebocadores em 2x2 */
         #tugs-container {
             display: grid !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            grid-template-rows: repeat(2, 1fr) !important;
+            grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
             gap: 2px !important;
             height: 100% !important;
+            min-height: 0 !important;
         }
 
         .tug-actions-grid,
         .tug-actions-row {
-            display: flex !important;
-            flex-direction: column !important;
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            grid-auto-rows: minmax(0, 1fr) !important;
             gap: 2px !important;
-            flex: 1 1 auto !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
         }
 
-        /* Nomes maiores preenchendo toda a largura dos botões no celular */
+        /* Botões compactos e legíveis */
         #control-deck button,
         .btn-mini-group button,
         .mooring-grid button,
@@ -781,10 +798,10 @@
             height: 100% !important;
             width: 100% !important;
             padding: 0 2px !important;
-            font-size: 18px !important;
+            font-size: clamp(9.5px, 2.7vw, 13px) !important;
             font-weight: 800 !important;
-            line-height: 1.0 !important;
-            letter-spacing: -0.4px;
+            line-height: 1 !important;
+            letter-spacing: -0.2px;
             border-radius: 3px;
             display: flex !important;
             align-items: center !important;
@@ -795,7 +812,7 @@
         }
 
         #vhf-radio-box {
-            max-width: 72vw !important;
+            max-width: 78vw !important;
             font-size: 10px !important;
             bottom: 3px !important;
             right: 3px !important;
@@ -804,101 +821,108 @@
 
         #treino-banner {
             max-width: 94vw;
-            font-size: 10.5px !important;
+            font-size: 10px !important;
             padding: 2px 6px !important;
             white-space: normal !important;
             line-height: 1.15;
         }
     }
-/* Ajuste proporcional e automático para leitura fácil no celular/tablet */
-@media (max-width: 1024px) {
-  html {
-    font-size: 28px !important; 
-  }
 
-  /* 1. Restante da interface (+20%) com proteção contra corte de texto */
-  body, button, input, select, span, p, div, label {
-    font-size: clamp(23.5px, 5.8vw, 31px) !important;
-    line-height: 1.25 !important;
-    letter-spacing: -0.02em; /* Aproxima levemente as letras para caberem nomes longos */
-  }
-
-  /* Títulos e cabeçalhos */
-  h1, h2, h3, .modal-title, .panel-header {
-    font-size: clamp(29.5px, 7.2vw, 40px) !important;
-  }
-
-  /* Botões de comando: mais espaço interno para o texto respirar */
-  button, .btn, .control-btn {
-    font-size: clamp(24.5px, 6vw, 32px) !important;
-    padding: 10px 10px !important;
-    white-space: normal !important; /* Permite quebrar em 2 linhas se o nome for muito grande */
-    word-break: break-word;
-  }
-
-  /* Etiquetas e unidades de medida */
-  small, .badge, .label-mini, .telemetry-unit {
-    font-size: clamp(20.5px, 5vw, 25px) !important;
-  }
-
-  /* 2. Painel Superior (+30%): pega cabeçalhos e qualquer barra fixa no topo */
-  header, nav, .top-bar, .hud-top, .telemetry-bar, #top-panel,
-  header *, nav *, .top-bar *, .hud-top *, .telemetry-bar *, #top-panel *,
-  [style*="top: 0"], [style*="top:0"], [class*="top"], [id*="top"],
-  [style*="top: 0"] *, [style*="top:0"] *, [class*="top"] *, [id*="top"] * {
-    font-size: clamp(25.5px, 6.4vw, 34px) !important;
-    line-height: 1.2 !important;
-  }
-
-  /* 3. Painel VHF estendido horizontalmente (pega qualquer variação de nome) */
-  .vhf-panel, .radio-panel, #vhf, #vhf-container, 
-  [class*="vhf"], [id*="vhf"], [class*="radio"], [id*="radio"] {
-    width: 96vw !important;
-    max-width: 96vw !important;
-    min-width: 96vw !important;
-    left: 2vw !important;
-    right: 2vw !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    box-sizing: border-box !important;
-  }
-}
-
+    @media (min-width: 1025px) {
+        .mobile-top-spacer {
+            display: none !important;
+        }
+    }
 </style>
 
 <script>
-    /* Move os botões de Som e Apito para a barra superior no celular
-       e garante que os blocos de Máquinas e Leme preencham 100% da Coluna 1 */
     document.addEventListener("DOMContentLoaded", function () {
         const configGroup = document.querySelector("#top-bar .config-group");
         const shipControls = document.getElementById("ship-controls");
-        if (!configGroup || !shipControls) return;
 
-        const topBtnGroup = shipControls.querySelector(".btn-mini-group");
-        if (topBtnGroup) {
-            const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
-            const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
-            const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
+        /* 1. Move SOM e APITO para a barra superior e mantém REBOCADORES + GUIA no final da grade (canto direito) */
+        if (configGroup && shipControls) {
+            const topBtnGroup = shipControls.querySelector(".btn-mini-group");
+            if (topBtnGroup) {
+                const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
+                const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
+                const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
 
-            const spacer1 = document.createElement("span");
-            const spacer2 = document.createElement("span");
-            spacer1.className = "mobile-top-spacer";
-            spacer2.className = "mobile-top-spacer";
+                const allConfigItems = Array.from(configGroup.children);
+                const btnGuia = allConfigItems.find(el => el.textContent.toLowerCase().includes("guia"));
+                const btnReb = allConfigItems.find(el => el.textContent.toLowerCase().includes("rebocador"));
 
-            configGroup.appendChild(spacer1);
-            configGroup.appendChild(spacer2);
-            if (btnSom) {
-                btnSom.classList.add("moved-top-btn");
-                configGroup.appendChild(btnSom);
+                if (btnSom) configGroup.appendChild(btnSom);
+                if (btnApito) configGroup.appendChild(btnApito);
+
+                const itemsSemFinais = Array.from(configGroup.children).filter(el => el !== btnReb && el !== btnGuia);
+                const resto = itemsSemFinais.length % 4;
+                const espacosVazios = resto === 0 ? 2 : (4 - resto + 2) % 4;
+
+                for (let i = 0; i < espacosVazios; i++) {
+                    const spacer = document.createElement("span");
+                    spacer.className = "mobile-top-spacer";
+                    configGroup.appendChild(spacer);
+                }
+
+                if (btnReb) configGroup.appendChild(btnReb);
+                if (btnGuia) configGroup.appendChild(btnGuia);
+
+                topBtnGroup.remove();
             }
-            if (btnApito) {
-                btnApito.classList.add("moved-top-btn");
-                configGroup.appendChild(btnApito);
-            }
-            topBtnGroup.remove();
+        }
+
+        /* 2. Remove o texto solto "PETROLEIRO VLCC" que cria espaço vazio acima de Máquinas */
+        if (shipControls) {
+            Array.from(shipControls.childNodes).forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "") {
+                    node.textContent = "";
+                }
+            });
+            shipControls.querySelectorAll("div, span, p, small").forEach(el => {
+                if (el.children.length === 0 && /petroleiro|navio|vlcc|suezmax|porta|graneleiro/i.test(el.textContent)) {
+                    el.style.display = "none";
+                }
+            });
+        }
+
+        /* 3. Substitui "C-HARPIA (PROA...)" etc. SOMENTE pelo nome da posição */
+        const posicoesRebocadores = [
+            "PROA CENTRO",
+            "POÇO DE VANTE",
+            "POÇO DE RÉ",
+            "POPA CENTRO"
+        ];
+
+        function formatarCabecalhosRebocadores() {
+            const tugCards = document.querySelectorAll("#tugs-container .tug-card");
+            tugCards.forEach((card, index) => {
+                const nomePosicao = posicoesRebocadores[index];
+                if (!nomePosicao) return;
+
+                const header = card.querySelector(".tug-header");
+                if (header) {
+                    const span = header.querySelector("span");
+                    if (span) {
+                        if (span.textContent !== nomePosicao) span.textContent = nomePosicao;
+                    } else if (header.textContent !== nomePosicao) {
+                        header.textContent = nomePosicao;
+                    }
+                }
+            });
+        }
+
+        formatarCabecalhosRebocadores();
+
+        /* Reaplica automaticamente se o simulador atualizar o DOM durante a manobra */
+        const tugsContainer = document.getElementById("tugs-container");
+        if (tugsContainer) {
+            const observer = new MutationObserver(formatarCabecalhosRebocadores);
+            observer.observe(tugsContainer, { childList: true, subtree: true, characterData: true });
         }
     });
 </script>
+
 
 
 <script>
