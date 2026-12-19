@@ -737,7 +737,7 @@
         }
 
         /* Bloco Superior (Máquinas): mantém o espaço superior e deixa o slider na base antes da linha azul */
-        #ship-controls > div:first-of-type {
+        #ship-controls > .engine-control {
             display: flex !important;
             flex-direction: column !important;
             justify-content: flex-end !important;
@@ -749,7 +749,7 @@
         }
 
         /* Oculta botões dentro do bloco de Máquinas (deixa apenas o cabeçalho + slider) */
-        #ship-controls > div:first-of-type .btn-mini-group {
+        #ship-controls > .engine-control .btn-mini-group {
             display: none !important;
         }
 
@@ -863,6 +863,122 @@
             display: none !important;
         }
     }
+/* === TELA INICIAL VISÍVEL + BARRA SUPERIOR COMPLETA + PAINEL INFERIOR COMPACTO (> 1024px) === */
+#intro-screen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 99999 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(2, 6, 23, 0.88) !important;
+}
+
+#intro-screen[style*="display: none"] {
+    display: none !important;
+}
+
+@media (min-width: 1025px) {
+    /* 1. Barra superior: reduz largura dos selects para caber APITO, RECORDES e GUIA */
+    #top-bar {
+        position: relative !important;
+        z-index: 50 !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 3px 6px !important;
+        gap: 4px !important;
+        min-height: 32px !important;
+    }
+
+    #top-bar .config-group {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 3px !important;
+    }
+
+    #top-bar select {
+        max-width: 138px !important;
+        padding: 2px 4px !important;
+        font-size: 10px !important;
+        height: 23px !important;
+    }
+
+    #top-bar button {
+        padding: 2px 5px !important;
+        font-size: 10px !important;
+        height: 23px !important;
+        white-space: nowrap !important;
+    }
+
+    /* 2. Painel inferior compacto onde TODOS os botões cabem visíveis e clicáveis */
+    #control-deck {
+        position: relative !important;
+        z-index: 50 !important;
+        pointer-events: auto !important;
+        padding: 4px 8px !important;
+        gap: 6px !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    #control-deck > div,
+    #control-deck .panel-box,
+    #control-deck .tug-card {
+        padding: 4px 6px !important;
+        gap: 2px !important;
+    }
+
+    #control-deck .panel-title,
+    #control-deck .tug-header,
+    #control-deck .slider-header {
+        font-size: 9.5px !important;
+        margin: 0 0 2px 0 !important;
+        padding: 0 !important;
+        line-height: 1.1 !important;
+    }
+
+    /* Compacta botões de Espias, Passadiço e Rebocadores */
+    #control-deck button,
+    #control-deck .btn-tug,
+    #control-deck .btn-line {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        padding: 2px 4px !important;
+        margin: 0 !important;
+        font-size: 9.5px !important;
+        line-height: 1.1 !important;
+        min-height: 17px !important;
+        height: 18px !important;
+    }
+
+    #control-deck .tug-actions-grid,
+    #control-deck .tug-actions-row,
+    #control-deck .mooring-grid,
+    #control-deck .lines-list {
+        gap: 2px !important;
+    }
+
+    #control-deck input[type="range"] {
+        margin: 2px 0 !important;
+        height: 10px !important;
+    }
+}
+
+
+   /* Garante que a tela inicial apareça inteira por cima e libere tudo ao clicar em Iniciar */
+    #intro-screen {
+        z-index: 9999 !important;
+    }
+
 </style>
 
 <script>
@@ -912,47 +1028,13 @@
                 }
             });
             shipControls.querySelectorAll("span, p, small").forEach(el => {
-                if (el.children.length === 0 && !el.closest(".slider-header") && !el.classList.contains("panel-title")) {
+                if (el.children.length === 0 && !el.closest(".slider-header") && el.id !== "ship-tag" && !el.closest(".panel-title")) {
                     if (/petroleiro|navio|vlcc|suezmax|porta|graneleiro/i.test(el.textContent)) {
                         el.style.display = "none";
                     }
                 }
             });
         }
-
-        /* 3. Substitui os títulos dos rebocadores SOMENTE pelos nomes das posições */
-        const posicoesRebocadores = [
-            "PROA CENTRO",
-            "POÇO DE VANTE",
-            "POÇO DE RÉ",
-            "POPA CENTRO"
-        ];
-
-        function formatarCabecalhosRebocadores() {
-            const tugCards = document.querySelectorAll("#tugs-container .tug-card");
-            tugCards.forEach((card, index) => {
-                const nomePosicao = posicoesRebocadores[index];
-                if (!nomePosicao) return;
-
-                const header = card.querySelector(".tug-header");
-                if (header) {
-                    const span = header.querySelector("span");
-                    if (span) {
-                        if (span.textContent !== nomePosicao) span.textContent = nomePosicao;
-                    } else if (header.textContent !== nomePosicao) {
-                        header.textContent = nomePosicao;
-                    }
-                }
-            });
-        }
-
-        formatarCabecalhosRebocadores();
-
-        const tugsContainer = document.getElementById("tugs-container");
-        if (tugsContainer) {
-            const observer = new MutationObserver(formatarCabecalhosRebocadores);
-            observer.observe(tugsContainer, { childList: true, subtree: true, characterData: true });
-        }
     });
 </script>
 
@@ -960,74 +1042,9 @@
 
 
 
-<script>
-    /* Move automaticamente os botões de Som e Apito para a barra superior no celular,
-       posicionando-os nas colunas 3 e 4 (abaixo de Records e Dia/Noturno) */
-    document.addEventListener("DOMContentLoaded", function () {
-        const configGroup = document.querySelector("#top-bar .config-group");
-        const shipControls = document.getElementById("ship-controls");
-        if (!configGroup || !shipControls) return;
-
-        const topBtnGroup = shipControls.querySelector(".btn-mini-group");
-        if (topBtnGroup) {
-            const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
-            const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
-            const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
-
-            const spacer1 = document.createElement("span");
-            const spacer2 = document.createElement("span");
-            spacer1.className = "mobile-top-spacer";
-            spacer2.className = "mobile-top-spacer";
-
-            configGroup.appendChild(spacer1);
-            configGroup.appendChild(spacer2);
-            if (btnSom) {
-                btnSom.classList.add("moved-top-btn");
-                configGroup.appendChild(btnSom);
-            }
-            if (btnApito) {
-                btnApito.classList.add("moved-top-btn");
-                configGroup.appendChild(btnApito);
-            }
-            topBtnGroup.style.display = "none";
-        }
-    });
-</script>
 
 
-<script>
-    /* Move automaticamente os botões de Som e Apito para a barra superior no celular,
-       posicionando-os exatamente nas colunas 3 e 4 (abaixo de Records e Dia/Noturno) */
-    document.addEventListener("DOMContentLoaded", function () {
-        const configGroup = document.querySelector("#top-bar .config-group");
-        const shipControls = document.getElementById("ship-controls");
-        if (!configGroup || !shipControls) return;
 
-        const topBtnGroup = shipControls.querySelector(".btn-mini-group");
-        if (topBtnGroup) {
-            const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
-            const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
-            const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
-
-            const spacer1 = document.createElement("span");
-            const spacer2 = document.createElement("span");
-            spacer1.className = "mobile-top-spacer";
-            spacer2.className = "mobile-top-spacer";
-
-            configGroup.appendChild(spacer1);
-            configGroup.appendChild(spacer2);
-            if (btnSom) {
-                btnSom.classList.add("moved-top-btn");
-                configGroup.appendChild(btnSom);
-            }
-            if (btnApito) {
-                btnApito.classList.add("moved-top-btn");
-                configGroup.appendChild(btnApito);
-            }
-            topBtnGroup.style.display = "none";
-        }
-    });
-</script>
 
 
 
@@ -1169,7 +1186,7 @@
         </div>
 
         <!-- Controle de Máquinas (Ordem igual à segunda imagem: PARE | Atrás ½ | Avante ½) -->
-        <div>
+        <div class="engine-control">
             <div class="slider-header">
                 <span>Máquinas</span>
                 <span id="lbl-engine" style="color:#5bc0be;font-weight:bold;">PARE (0%)</span>
@@ -1545,7 +1562,6 @@ if (linesGrid) {
 });
 
 }
-
 function getShipSpecs() {
     return {
         small: {
@@ -1556,8 +1572,8 @@ function getShipSpecs() {
             tugCount: 2,
             tugForce: 15,
             tugPositions: [
-                { name: "C-FALCÃO (POÇO VANTE)", short: "C-FALCÃO", role: "side", offsetRatio: 0.36 },
-                { name: "C-ALBATROZ (POÇO RÉ)", short: "C-ALBATROZ", role: "side", offsetRatio: -0.36 }
+                { name: "C-FALCÃO (POÇO DE VANTE)", short: "C-FALCÃO", role: "side", offsetRatio: 0.36 },
+                { name: "C-ALBATROZ (POÇO DE RÉ)", short: "C-ALBATROZ", role: "side", offsetRatio: -0.36 }
             ]
         },
         medium: {
@@ -1568,12 +1584,12 @@ function getShipSpecs() {
             tugCount: 3,
             tugForce: 19,
             tugPositions: [
-                { name: "C-ÁGATA (POÇO VANTE)", short: "C-ÁGATA", role: "side", offsetRatio: 0.38 },
-                { name: "C-BRILHANTE (MEIO)", short: "C-BRILHANTE", role: "side", offsetRatio: 0.0 },
-                { name: "C-PÉROLA (POÇO RÉ)", short: "C-PÉROLA", role: "side", offsetRatio: -0.38 }
+                { name: "C-ÁGATA (POÇO DE VANTE)", short: "C-ÁGATA", role: "side", offsetRatio: 0.38 },
+                { name: "C-BRILHANTE (MEIO NAVIO)", short: "C-BRILHANTE", role: "side", offsetRatio: 0.0 },
+                { name: "C-PÉROLA (POÇO DE RÉ)", short: "C-PÉROLA", role: "side", offsetRatio: -0.38 }
             ]
         },
-        large: {
+                      large: {
             tag: "MINERALEIRO CAPESIZE (300m)",
             length: 260 * SCALE,
             beam: 42 * SCALE,
@@ -1582,13 +1598,15 @@ function getShipSpecs() {
             tugForce: 24,
             tugPositions: [
                 { name: "C-HARPIA (PROA CENTRO)", short: "C-HARPIA", role: "bow", offsetRatio: 0.52 },
-                { name: "C-CONDOR (POÇO VANTE)", short: "C-CONDOR", role: "side", offsetRatio: 0.34 },
-                { name: "C-TURQUESA (POÇO RÉ)", short: "C-TURQUESA", role: "side", offsetRatio: -0.34 },
+                { name: "C-CONDOR (POÇO DE VANTE)", short: "C-CONDOR", role: "side", offsetRatio: 0.34 },
+                { name: "C-TURQUESA (POÇO DE RÉ)", short: "C-TURQUESA", role: "side", offsetRatio: -0.34 },
                 { name: "C-ÁGATA (POPA CENTRO)", short: "C-ÁGATA", role: "stern", offsetRatio: -0.52 }
             ]
         }
     };
 }
+
+
 
 let ship = {}, tugs = [], lines = [], parkedShips = [], envForce = { fx: 0, fy: 0, label: "" };
 let simEnded = false, simStarted = false, elapsedTime = 0, maxImpactSpeed = 0, fenderSoundCooldown = 0;
@@ -1612,45 +1630,11 @@ function startSimulator() {
 }
 
 function buildTugPanels(spec) {
-    // 1. Filtra o rebocador do meio caso ainda exista alguma configuração antiga com 3 rebocadores
-    if (spec.tugCount === 3 && Array.isArray(spec.tugPositions)) {
-        spec.tugPositions = spec.tugPositions.filter(pos => !/meio/i.test(pos.name));
-        spec.tugCount = spec.tugPositions.length; // Passa a ser 2 (Poço de Vante e Poço de Ré)
-    }
-
-    // 2. Ordena os rebocadores de Proa a Popa:
-    //    Proa Centro -> Poço de Vante -> Poço de Ré -> Popa Centro
-    const ordemPosicao = [
-        { regex: /proa\s*centro/i, peso: 1 },
-        { regex: /po[cç]o\s*de\s*vante/i, peso: 2 },
-        { regex: /po[cç]o\s*de\s*r[eé]/i, peso: 3 },
-        { regex: /popa\s*centro/i, peso: 4 }
-    ];
-
-    if (Array.isArray(spec.tugPositions)) {
-        spec.tugPositions.sort((a, b) => {
-            const pA = ordemPosicao.find(o => o.regex.test(a.name))?.peso ?? 99;
-            const pB = ordemPosicao.find(o => o.regex.test(b.name))?.peso ?? 99;
-            if (pA !== pB) return pA - pB;
-            // Fallback pela coordenada longitudinal do casco (maior = mais a vante)
-            return (b.xRatio ?? b.x ?? 0) - (a.xRatio ?? a.x ?? 0);
-        });
-    }
-
     const container = document.getElementById('tugs-container');
     container.innerHTML = '';
-
     for (let i = 0; i < 4; i++) {
         if (i < spec.tugCount) {
             const pos = spec.tugPositions[i];
-
-            // 3. Formata o título como "POSIÇÃO • NOME DO REBOCADOR"
-            // Ex.: de "C-HARPIA (POÇO DE VANTE)" para "POÇO DE VANTE • C-HARPIA"
-            const matchPos = pos.name.match(/^([^(]+)\(([^)]+)\)/);
-            const tituloCard = matchPos
-                ? `${matchPos[2].trim().toUpperCase()} • ${matchPos[1].trim().toUpperCase()}`
-                : pos.name.toUpperCase();
-
             let buttonsHtml = '';
             if (pos.role === 'bow') {
                 buttonsHtml = `
@@ -1678,20 +1662,19 @@ function buildTugPanels(spec) {
             }
             container.innerHTML += `
                 <div class="tug-card" id="tug-card-${i}">
-                    <div class="tug-header"><span>${tituloCard}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
+                    <div class="tug-header"><span>${pos.name}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
                     ${buttonsHtml}
                     <input type="range" id="tug-pwr-${i}" min="10" max="100" step="10" value="50" oninput="setTugPower(${i},this.value)">
                 </div>`;
         } else {
             container.innerHTML += `
                 <div class="tug-card disabled">
-                    <div class="tug-header"><span>INDISPONÍVEL</span><span>--</span></div>
-                    <div style="font-size:10px;color:#64748b;text-align:center;margin:auto;">Não requerido</div>
+                    <div class="tug-header"><span>REB ${i + 1} - INDISPONÍVEL</span><span>--</span></div>
+                    <div style="font-size:10px;color:#64748b;text-align:center;margin:auto;">Não requerido para este porte</div>
                 </div>`;
         }
     }
 }
-
 
 
 // 5.6. INICIALIZAÇÃO E REINICIALIZAÇÃO DA SIMULAÇÃO
