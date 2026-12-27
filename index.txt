@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulador de manobras de praticagem - Cmte. Paulo Leite</title>
+    
+<style>
+    /* ======================================================
+       1. CONFIGURAÇÕES GERAIS E TELA DE ABERTURA
+       ====================================================== */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: #070d1d;
+        color: #f8fafc;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #intro-screen {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at center, #16213e 0%, #070d1d 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+        text-align: center;
+        padding: 16px;
+    }
+
+    .intro-box {
+        background: rgba(11, 19, 43, 0.95);
+        border: 2px solid #38bdf8;
+        border-radius: 12px;
+        padding: 26px 30px;
+        max-width: 540px;
+        width: 100%;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+    }
+
+    .intro-badge {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #facc15;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .intro-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 8px;
+    }
+
+    .intro-author {
+        font-size: 15px;
+        color: #38bdf8;
+        font-weight: 700;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #1e293b;
+    }
+
+    .intro-desc {
+        font-size: 13.5px;
+        color: #cbd5e1;
+        line-height: 1.5;
+        margin-bottom: 22px;
+    }
+
+    .btn-start {
+        background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+        color: #ffffff;
+        border: none;
+        padding: 14px 36px;
+        font-size: 16px;
+        font-weight: 800;
+        border-radius: 8px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* ======================================================
+       2. BARRA SUPERIOR COMPACTA
+       ====================================================== */
+    #top-bar {
+        width: 100%;
+        flex: 0 0 auto;
+        background: #0f172a;
+        border-bottom: 1px solid #1e293b;
+        padding: 3px 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 5px;
+        flex-wrap: wrap;
+        z-index: 10;
+    }
+
+    .author-watermark {
+        font-size: 11px;
+        color: #facc15;
+        font-weight: 800;
+    }
+
+    .config-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    select, button {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        padding: 3px 7px;
+        border-radius: 4px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    select:hover, button:hover {
+        background: #38bdf8;
+        border-color: #38bdf8;
+        color: #070d1d;
+    }
+
+    .telemetry-box {
+        display: flex;
+        gap: 8px;
+        background: #070d1d;
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid #334155;
+    }
+
+    .stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .stat-label {
+        font-size: 8px;
+        color: #94a3b8;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .stat-val {
+        font-size: 12px;
+        font-weight: 800;
+        color: #38bdf8;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ======================================================
+       3. ÁREA PRINCIPAL DO PORTO (MAR E NAVIO)
+       ====================================================== */
+    #main-area {
+        position: relative;
+        flex: 1 1 0;
+        width: 100%;
+        min-height: 200px;
+        overflow: hidden;
+        background: #081226;
+    }
+
+    #portCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* ======================================================
+       4. PAINEL INFERIOR EM 4 COLUNAS VERTICAIS (DESKTOP)
+       ====================================================== */
+    #control-deck {
+        width: 100%;
+        max-width: 100%;
+        flex: 0 0 auto;
+        height: auto !important;
+        min-height: 0 !important;
+        background: #0f172a;
+        border-top: 2px solid #334155;
+        padding: 4px 6px;
+        display: grid !important;
+        grid-template-columns: 1.05fr 1fr 1.95fr !important;
+        gap: 5px;
+        align-items: stretch;
+        overflow: hidden !important;
+    }
+
+    .panel-card, .tug-card {
+        background: #131c31;
+        border: 1px solid #28354f;
+        border-radius: 4px;
+        padding: 3px 5px;
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 2px;
+    }
+
+    #ship-controls, #mooring-controls {
+        width: 100% !important;
+        height: 100%;
+    }
+
+    #ship-controls > div:first-of-type + div {
+        display: none;
+    }
+
+    .panel-title, .tug-header {
+        font-size: 10px;
+        font-weight: 800;
+        color: #38bdf8;
+        text-transform: uppercase;
+        border-bottom: 1px solid #1e293b;
+        padding-bottom: 1px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tug-header {
+        color: #facc15;
+        border: none;
+        padding-bottom: 0;
+    }
+
+    .slider-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        font-weight: 700;
+        color: #e2e8f0;
+        line-height: 1.1;
+    }
+
+    input[type="range"] {
+        width: 100%;
+        height: 11px;
+        margin: 1px 0;
+        accent-color: #38bdf8;
+        cursor: pointer;
+        touch-action: pan-x;
+    }
+
+    .btn-mini-group {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    #ship-controls > .btn-mini-group:first-of-type {
+        flex-direction: row !important;
+    }
+
+    .btn-mini-group button,
+    #ship-controls button {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        height: 22px !important;
+        min-height: 22px !important;
+        max-height: 24px !important;
+        font-size: 15px !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        padding: 0 3px !important;
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #f8fafc;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .mooring-grid {
+        flex: 1 1 auto;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        grid-template-rows: repeat(6, 1fr) !important;
+        gap: 2px;
+        margin-top: 1px;
+    }
+
+    .btn-line,
+    .mooring-grid button {
+        width: 100%;
+        height: 23px !important;
+        min-height: 23px !important;
+        max-height: 25px !important;
+        min-width: 0;
+        padding: 0 3px !important;
+        font-size: 16px !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #e2e8f0;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+
+    .btn-line.ready {
+        background: rgba(250, 204, 21, 0.16);
+        border-color: #facc15;
+        color: #fde047;
+        animation: pulse 1.4s infinite;
+    }
+
+    .btn-line.secured {
+        background: #15803d;
+        border-color: #4ade80;
+        color: #ffffff;
+        animation: none;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.65; }
+    }
+
+    #tugs-container {
+        width: 100% !important;
+        height: 100%;
+        min-width: 0;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(2, 1fr) !important;
+        gap: 4px;
+    }
+
+    .tug-card.disabled {
+        opacity: 0.35;
+        pointer-events: none;
+    }
+
+    .tug-actions-grid,
+    .tug-actions-row {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .btn-tug,
+    .tug-card button {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        height: 21px !important;
+        min-height: 21px !important;
+        max-height: 23px !important;
+        padding: 0 3px !important;
+        font-size: 15px !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #f1f5f9;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .btn-tug.active-push { background: #ea580c; border-color: #fdba74; color: #fff; }
+    .btn-tug.active-pull { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    .btn-tug.active-long { background: #7c3aed; border-color: #c4b5fd; color: #fff; }
+    .btn-tug.active-stop { background: #475569; border-color: #cbd5e1; color: #fff; }
+
+    /* ======================================================
+       5. JANELA MODAL E CERTIFICADO DA MANOBRA
+       ====================================================== */
+    #modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(7, 13, 28, 0.88);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 40;
+        padding: 20px;
+    }
+
+    .cert-frame {
+        background: #fdfbf7;
+        color: #1e293b;
+        width: 100%;
+        max-width: 680px;
+        padding: 14px;
+        border-radius: 6px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+        border: 2px solid #b45309;
+    }
+
+    .cert-inner {
+        border: 3px double #1e3a8a;
+        padding: 24px 32px;
+        position: relative;
+        background: radial-gradient(circle at center, #ffffff 60%, #f1f5f9 100%);
+    }
+
+    .cert-top {
+        text-align: center;
+        border-bottom: 2px solid #cbd5e1;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+    }
+
+    .cert-emblem {
+        font-size: 28px;
+        color: #1e3a8a;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+
+    .cert-inst {
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        color: #b45309;
+        text-transform: uppercase;
+    }
+
+    .cert-title {
+        font-family: Georgia, serif;
+        font-size: 24px;
+        font-weight: bold;
+        color: #0f172a;
+        margin-top: 4px;
+    }
+
+    .cert-body {
+        text-align: center;
+        font-size: 13px;
+        color: #334155;
+        line-height: 1.5;
+        margin-bottom: 14px;
+    }
+
+    .cert-pilot-input {
+        border: none;
+        border-bottom: 1px dashed #64748b;
+        background: transparent;
+        font-family: Georgia, serif;
+        font-size: 16px;
+        font-weight: bold;
+        color: #0f172a;
+        text-align: center;
+        width: 280px;
+        padding: 2px 6px;
+        margin: 4px 0;
+        outline: none;
+    }
+
+    .cert-status-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #0f172a;
+        color: #f8fafc;
+        padding: 8px 16px;
+        border-radius: 4px;
+        margin-bottom: 12px;
+    }
+
+    .cert-grade {
+        font-size: 16px;
+        font-weight: bold;
+        padding: 3px 10px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+        font-size: 12px;
+    }
+
+    .report-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid #cbd5e1;
+        color: #334155;
+    }
+
+    .report-table td:last-child {
+        text-align: right;
+        font-weight: bold;
+        color: #0f172a;
+    }
+
+    .cert-signatures {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 20px;
+        padding-top: 10px;
+    }
+
+    .sig-block {
+        text-align: center;
+        width: 45%;
+    }
+
+    .sig-script {
+        font-family: 'Brush Script MT', Georgia, serif;
+        font-style: italic;
+        font-size: 20px;
+        color: #1e3a8a;
+        margin-bottom: -4px;
+    }
+
+    .sig-line {
+        border-top: 1px solid #475569;
+        padding-top: 4px;
+        font-size: 11px;
+        font-weight: bold;
+        color: #0f172a;
+    }
+
+    .sig-sub {
+        font-size: 10px;
+        color: #64748b;
+    }
+
+    .cert-seal {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 2px dashed #b45309;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 8px;
+        font-weight: bold;
+        color: #b45309;
+        text-transform: uppercase;
+        text-align: center;
+        background: #fef3c7;
+    }
+
+    .cert-meta {
+        font-size: 9.5px;
+        color: #64748b;
+        text-align: center;
+        margin-top: 12px;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 6px;
+    }
+
+    .report-footer {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 14px;
+    }
+
+    .report-footer button {
+        font-size: 14px;
+        padding: 8px 16px;
+    }
+
+    /* ======================================================
+       6. IMPRESSÃO DO CERTIFICADO
+       ====================================================== */
+    @media print {
+        body * { visibility: hidden; }
+        #modal-overlay, #modal-overlay * { visibility: visible; }
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            padding: 0;
+            display: flex !important;
+        }
+        .cert-frame { box-shadow: none; max-width: 100%; }
+        .cert-pilot-input { border-bottom: none; }
+        .no-print { display: none !important; }
+    }
+
+    /* ======================================================
+       7. MODO CELULAR (EXATAMENTE CONFORME WIREFRAME)
+       ====================================================== */
+    @media (max-width: 1024px) {
+        #top-bar {
+            padding: 2px 3px;
+            gap: 2px;
+        }
+
+        .author-watermark {
+            display: none;
+        }
+
+        /* Grade exata de 4 colunas × 3 linhas no cabeçalho */
+        .config-group {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            grid-auto-rows: 26px !important;
+            gap: 2px !important;
+        }
+
+        .config-group select,
+        .config-group button {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 26px !important;
+            min-height: 26px !important;
+            max-height: 26px !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            padding: 0 3px !important;
+            line-height: 1 !important;
+            border-radius: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Células vazias explícitas para empurrar REBOCADORES e GUIA para as colunas 3 e 4 da linha 3 */
+        .mobile-top-spacer {
+            display: block !important;
+            width: 100%;
+            height: 26px;
+            pointer-events: none;
+        }
+
+        .telemetry-box {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 2px;
+            padding: 2px 3px;
+        }
+
+        .stat-label {
+            font-size: 8px !important;
+        }
+
+        .stat-val {
+            font-size: 12px !important;
+        }
+
+        /* Área do mar */
+        #main-area {
+            flex: 1 1 auto !important;
+            height: auto !important;
+            min-height: 160px !important;
+        }
+
+        /* Painel inferior dividido em 3 áreas */
+        #control-deck {
+            flex: 0 0 49dvh !important;
+            height: 49dvh !important;
+            min-height: 255px !important;
+            max-height: 380px !important;
+            width: 100% !important;
+            padding: 2px !important;
+            display: grid !important;
+            grid-template-columns: 1.05fr 0.95fr 1.9fr !important;
+            gap: 2px !important;
+            overflow: hidden !important;
+        }
+
+        .panel-card, .tug-card {
+            padding: 2px !important;
+            gap: 2px !important;
+            border-radius: 3px;
+            min-width: 0 !important;
+            height: 100% !important;
+            overflow: hidden;
+        }
+
+        .panel-title, .tug-header {
+            flex: 0 0 auto !important;
+            font-size: 9.5px !important;
+            padding-bottom: 1px;
+            margin-bottom: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ==============================================================
+           COLUNA 1 (PASSADIÇO): CONFORME DESENHO DO WIREFRAME
+           - Espaço reservado no topo para Máquinas (sem botão de máquina)
+           - Slider Máquinas -> Linha divisória -> Slider Leme -> 3 Botões de Leme
+           ============================================================== */
+        #ship-controls {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-end !important;
+            gap: 2px !important;
+        }
+
+        /* Oculta o segundo div vazio do desktop */
+        #ship-controls > div:first-of-type + div {
+            display: none !important;
+        }
+
+        /* Bloco Superior (Máquinas): mantém o espaço superior e deixa o slider na base antes da linha azul */
+        #ship-controls > .engine-control {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-end !important;
+            flex: 1 1 50% !important;
+            min-height: 0 !important;
+            padding-bottom: 3px !important;
+            border-bottom: 2px solid #0284c7 !important; /* Linha azul divisória do wireframe */
+            gap: 2px !important;
+        }
+
+        /* Oculta botões dentro do bloco de Máquinas (deixa apenas o cabeçalho + slider) */
+        #ship-controls > .engine-control .btn-mini-group {
+            display: none !important;
+        }
+
+        /* Bloco Inferior (Leme): Slider no topo do bloco + 3 botões empilhados preenchendo a base */
+        #ship-controls > div:last-of-type {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            flex: 1 1 50% !important;
+            min-height: 0 !important;
+            padding-top: 2px !important;
+            gap: 2px !important;
+        }
+
+        #ship-controls > div:last-of-type .btn-mini-group {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+            gap: 2px !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+        }
+
+        .slider-header {
+            font-size: 9.5px !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+            white-space: nowrap;
+        }
+
+        input[type="range"] {
+            height: 14px !important;
+            margin: 1px 0 !important;
+            flex: 0 0 auto !important;
+        }
+
+        /* COLUNA 2: 6 Espias empilhadas */
+        .mooring-grid {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            grid-template-rows: repeat(6, minmax(0, 1fr)) !important;
+            gap: 2px !important;
+            margin-top: 0 !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+        }
+
+        /* COLUNAS 3 E 4: Rebocadores em 2x2 */
+        #tugs-container {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+            gap: 2px !important;
+            height: 100% !important;
+            min-height: 0 !important;
+        }
+
+        .tug-actions-grid,
+        .tug-actions-row {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            grid-auto-rows: minmax(0, 1fr) !important;
+            gap: 2px !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+        }
+
+        #control-deck button,
+        .btn-mini-group button,
+        .mooring-grid button,
+        .tug-card button,
+        .btn-line,
+        .btn-tug {
+            min-height: 0 !important;
+            max-height: none !important;
+            height: 100% !important;
+            width: 100% !important;
+            padding: 0 2px !important;
+            font-size: clamp(9.5px, 2.7vw, 13px) !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
+            letter-spacing: -0.2px;
+            border-radius: 3px;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+        }
+
+        #vhf-radio-box {
+            max-width: 78vw !important;
+            font-size: 10px !important;
+            bottom: 3px !important;
+            right: 3px !important;
+            padding: 3px 5px !important;
+        }
+
+        #treino-banner {
+            max-width: 94vw;
+            font-size: 10px !important;
+            padding: 2px 6px !important;
+            white-space: normal !important;
+            line-height: 1.15;
+        }
+    }
+
+    @media (min-width: 1025px) {
+        .mobile-top-spacer {
+            display: none !important;
+        }
+    }
+/* === TELA INICIAL VISÍVEL + BARRA SUPERIOR COMPLETA + PAINEL INFERIOR COMPACTO (> 1024px) === */
+#intro-screen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 99999 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: rgba(2, 6, 23, 0.88) !important;
+}
+
+#intro-screen[style*="display: none"] {
+    display: none !important;
+}
+
+@media (min-width: 1025px) {
+    /* 1. Barra superior: reduz largura dos selects para caber APITO, RECORDES e GUIA */
+    #top-bar {
+        position: relative !important;
+        z-index: 50 !important;
+        pointer-events: auto !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 3px 6px !important;
+        gap: 4px !important;
+        min-height: 32px !important;
+    }
+
+    #top-bar .config-group {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 3px !important;
+    }
+
+    #top-bar select {
+        max-width: 138px !important;
+        padding: 2px 4px !important;
+        font-size: 10px !important;
+        height: 23px !important;
+    }
+
+    #top-bar button {
+        padding: 2px 5px !important;
+        font-size: 10px !important;
+        height: 23px !important;
+        white-space: nowrap !important;
+    }
+
+    /* 2. Painel inferior compacto onde TODOS os botões cabem visíveis e clicáveis */
+    #control-deck {
+        position: relative !important;
+        z-index: 50 !important;
+        pointer-events: auto !important;
+        padding: 4px 8px !important;
+        gap: 6px !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+
+    #control-deck > div,
+    #control-deck .panel-box,
+    #control-deck .tug-card {
+        padding: 4px 6px !important;
+        gap: 2px !important;
+    }
+
+    #control-deck .panel-title,
+    #control-deck .tug-header,
+    #control-deck .slider-header {
+        font-size: 9.5px !important;
+        margin: 0 0 2px 0 !important;
+        padding: 0 !important;
+        line-height: 1.1 !important;
+    }
+
+    /* Compacta botões de Espias, Passadiço e Rebocadores */
+    #control-deck button,
+    #control-deck .btn-tug,
+    #control-deck .btn-line {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        padding: 2px 4px !important;
+        margin: 0 !important;
+        font-size: 9.5px !important;
+        line-height: 1.1 !important;
+        min-height: 17px !important;
+        height: 18px !important;
+    }
+
+    #control-deck .tug-actions-grid,
+    #control-deck .tug-actions-row,
+    #control-deck .mooring-grid,
+    #control-deck .lines-list {
+        gap: 2px !important;
+    }
+
+    #control-deck input[type="range"] {
+        margin: 2px 0 !important;
+        height: 10px !important;
+    }
+}
+
+
+   /* Garante que a tela inicial apareça inteira por cima e libere tudo ao clicar em Iniciar */
+    #intro-screen {
+        z-index: 9999 !important;
+    }
+
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const configGroup = document.querySelector("#top-bar .config-group");
+        const shipControls = document.getElementById("ship-controls");
+
+        /* 1. Barra superior: executa APENAS no celular/tablet (<= 1024px) */
+        if (window.innerWidth <= 1024 && configGroup && shipControls) {
+            const topBtnGroup = shipControls.querySelector(".btn-mini-group");
+            if (topBtnGroup) {
+                const buttons = Array.from(topBtnGroup.querySelectorAll("button"));
+                const btnSom = buttons.find(b => b.textContent.toLowerCase().includes("som")) || buttons[1];
+                const btnApito = buttons.find(b => b.textContent.toLowerCase().includes("apito")) || buttons[0];
+
+                const allConfigItems = Array.from(configGroup.children);
+                const btnGuia = allConfigItems.find(el => el.textContent.toLowerCase().includes("guia"));
+                const btnReb = allConfigItems.find(el => el.textContent.toLowerCase().includes("rebocador"));
+
+                if (btnSom) configGroup.appendChild(btnSom);
+                if (btnApito) configGroup.appendChild(btnApito);
+
+                configGroup.querySelectorAll(".mobile-top-spacer").forEach(s => s.remove());
+
+                const itemsAntes = Array.from(configGroup.children).filter(el => el !== btnReb && el !== btnGuia);
+                const posNaLinha = itemsAntes.length % 4;
+                const espacosVazios = posNaLinha <= 2 ? (2 - posNaLinha) : (6 - posNaLinha);
+
+                for (let i = 0; i < espacosVazios; i++) {
+                    const spacer = document.createElement("span");
+                    spacer.className = "mobile-top-spacer";
+                    configGroup.appendChild(spacer);
+                }
+
+                if (btnReb) configGroup.appendChild(btnReb);
+                if (btnGuia) configGroup.appendChild(btnGuia);
+
+                topBtnGroup.remove();
+            }
+        }
+
+        /* 2. Limpa nós de texto soltos ("PETROLEIRO VLCC") na Coluna 1 */
+        if (shipControls) {
+            Array.from(shipControls.childNodes).forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== "") {
+                    node.textContent = "";
+                }
+            });
+            shipControls.querySelectorAll("span, p, small").forEach(el => {
+                if (el.children.length === 0 && !el.closest(".slider-header") && el.id !== "ship-tag" && !el.closest(".panel-title")) {
+                    if (/petroleiro|navio|vlcc|suezmax|porta|graneleiro/i.test(el.textContent)) {
+                        el.style.display = "none";
+                    }
+                }
+            });
+        }
+    });
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+</head>
+<body>
+    <!-- 1. Tela inicial e apresentação do simulador -->
+    <div id="intro-screen">
+        <div class="intro-box">
+            <div class="intro-badge">Treinamento de Manobras Portuárias</div>
+            <div class="intro-title">Simulador de Atracação, Desatracação e Amarração de navios.</div>
+            <div class="intro-author">Idealizado e Criado por Cmte. Paulo Leite</div>
+            <p class="intro-desc">
+                Comande o passadiço, opere rebocadores , compense os efeitos de maré e vento, conclua a faina de espias e emita o Certificado Oficial Pós-Manobra. Roda no celular, tablet ou computador.
+            </p>
+            <button class="btn-start" onclick="startSimulator()">Iniciar Simulação</button>
+        </div>
+    </div>
+
+    <!-- 2. Barra superior: seleção do navio, cenário e telemetria -->
+    <div id="top-bar">
+        <div class="author-watermark">⚓ Cmte. Paulo Leite</div>
+        <div class="config-group">
+            <select id="ship-size" onchange="resetSimulation()">
+                <option value="small">Feeder (2 Rebocadores)</option>
+                <option value="medium" selected>Panamax (3 Rebocadores)</option>
+                <option value="large">Capesize (4 Rebocadores)</option>
+            </select>
+            <select id="scenario-type" onchange="resetSimulation()">
+                <option value="open" selected>Berço Aberto</option>
+                <option value="confined">Berço Confinado (Entre Navios)</option>
+                <option value="basin">Bacia de Evolução (Giro 180°)</option>
+            </select>
+            <select id="maneuver-mode" onchange="resetSimulation()">
+                <option value="berthing" selected>Atracação</option>
+                <option value="unberthing">Desatracação</option>
+            </select>
+            <select id="env-cond" onchange="resetSimulation()">
+                <option value="calm" selected>Clima: Calmo</option>
+                <option value="offshore">Maré Enchente + Vento Terral</option>
+                <option value="onshore">Maré Vazante + Vento Travês</option>
+            </select>
+            <button onclick="resetSimulation()">Reiniciar</button>
+        </div>
+        <div class="telemetry-box">
+            <div class="stat"><span class="stat-label">Tempo</span><span class="stat-val" id="hud-time">00:00</span></div>
+            <div class="stat"><span class="stat-label">Vel.</span><span class="stat-val" id="hud-speed">0.0 kt</span></div>
+            <div class="stat"><span class="stat-label">Lat.</span><span class="stat-val" id="hud-lat-speed">0.0 cm/s</span></div>
+            <div class="stat"><span class="stat-label">Rumo</span><span class="stat-val" id="hud-heading">090°</span></div>
+            <div class="stat"><span class="stat-label">Dist.</span><span class="stat-val" id="hud-dist">-- m</span></div>
+            <div class="stat"><span class="stat-label">Espias</span><span class="stat-val" id="hud-lines" style="color:#facc15;">0/6</span></div>
+        </div>
+    </div>
+
+    <!-- 3. Área visual: canvas do porto e certificado/modal -->
+    <div id="main-area">
+        <canvas id="portCanvas"></canvas>
+        <div id="modal-overlay">
+            <div class="cert-frame">
+                <div class="cert-inner">
+                    <div class="cert-top">
+                        <div class="cert-emblem">⚓</div>
+                        <div class="cert-inst">Centro de Treinamento Náutico &bull; Simulador Portuário</div>
+                        <div class="cert-title" id="cert-doc-title">CERTIFICADO DE MANOBRA PORTUÁRIA</div>
+                    </div>
+                    <div class="cert-body">
+                        Certificamos para os devidos fins de treinamento marítimo que<br>
+                        <input type="text" class="cert-pilot-input" id="pilot-name" value="Comandante / Praticante" title="Clique para digitar seu nome"><br>
+                        conduziu a operação simulada com os parâmetros técnicos registrados abaixo:
+                    </div>
+                    <div class="cert-status-bar">
+                        <div>
+                            <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;">Resultado da Operação</div>
+                            <div id="modal-title" style="font-size:14px;font-weight:bold;">ATRACAÇÃO CONCLUÍDA</div>
+                        </div>
+                        <div class="cert-grade" id="report-grade">A+</div>
+                    </div>
+                    <p id="modal-desc" style="font-size:11.5px;color:#475569;margin-bottom:10px;text-align:center;"></p>
+                    <table class="report-table">
+                        <tr><td>Embarcação e Cenário Portuário</td><td id="rep-ship">--</td></tr>
+                        <tr><td>Condição Ambiental (Maré e Vento)</td><td id="rep-env">--</td></tr>
+                        <tr><td>Tempo Total de Execução</td><td id="rep-time">--</td></tr>
+                        <tr><td>Velocidade Máx. de Toque nas Defensas</td><td id="rep-impact">--</td></tr>
+                        <tr><td>Alinhamento Angular e Desvio no Berço</td><td id="rep-align">--</td></tr>
+                    </table>
+                    <div class="cert-signatures">
+                        <div class="sig-block">
+                            <div class="sig-script">Cmte. Paulo Leite</div>
+                            <div class="sig-line">Cmte. Paulo Leite</div>
+                            <div class="sig-sub">Criador do Simulador &bull; Instrutor Náutico</div>
+                        </div>
+                        <div class="cert-seal">
+                            <span>VALIDADO</span>
+                            <span style="font-size:13px;">⚓</span>
+                            <span>PORT SIM</span>
+                        </div>
+                        <div class="sig-block">
+                            <div style="height:20px;"></div>
+                            <div class="sig-line">Assinatura do Comandante / Aluno</div>
+                            <div class="sig-sub" id="rep-date">Data: --/--/----</div>
+                        </div>
+                    </div>
+                    <div class="cert-meta" id="rep-code">
+                        Registro de Autenticação: CPL-000000 &bull; Simulador Portuário Idealizado por Cmte. Paulo Leite
+                    </div>
+                    <div class="report-footer no-print">
+                        <button onclick="window.print()" style="background:#1e3a8a;color:#fff;border:none;padding:8px 18px;">🖨️ Imprimir / Salvar Certificado PDF</button>
+                        <button onclick="resetSimulation()" style="background:#0f172a;color:#5bc0be;border:1px solid #5bc0be;padding:8px 18px;">Nova Manobra</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+ <!-- =========================================================================
+     4. PAINEL INFERIOR: PASSADIÇO, ESPIAS E REBOCADORES
+     ========================================================================= -->
+<div id="control-deck">
+
+    <!-- 4.1. PAINEL DO PASSADIÇO (MÁQUINAS E LEME) -->
+    <div class="panel-card" id="ship-controls">
+        <!-- Cabeçalho do Passadiço -->
+        <div class="panel-title">
+            <span>PASSADIÇO</span>
+            <span id="ship-tag" style="color:#94a3b8;">PANAMAX</span>
+        </div>
+
+        <!-- Miniatura da Frota Real -->
+        <div style="display:flex;gap:4px;margin-bottom:2px;align-items:center;background:#1e293b;padding:2px 4px;border-radius:4px;">
+            <img id="img-ship-preview" src="panamax.png" style="width:44px;height:24px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
+            <img id="img-tug-preview" src="rebocador.png" style="width:44px;height:24px;object-fit:cover;border-radius:3px;border:1px solid #475569;" onerror="this.style.display='none'">
+            <span style="font-size:8.5px;color:#94a3b8;line-height:1.1;">Frota Real</span>
+        </div>
+
+        <!-- Botões de Áudio (Serão movidos para a barra superior via JS) -->
+        <div class="btn-mini-group" style="margin-top: 2px; border-top: 1px solid #1c2541; padding-top: 2px;">
+            <button class="btn-mini" onclick="soundHorn(1, 0.9)" style="border-color:#facc15;color:#facc15;">📢 APITO</button>
+            <button class="btn-mini" id="btn-audio-toggle" onclick="toggleAudio()">🔊 SOM: ON</button>
+        </div>
+
+        <!-- Controle de Máquinas (Ordem igual à segunda imagem: PARE | Atrás ½ | Avante ½) -->
+        <div class="engine-control">
+            <div class="slider-header">
+                <span>Máquinas</span>
+                <span id="lbl-engine" style="color:#5bc0be;font-weight:bold;">PARE (0%)</span>
+            </div>
+            <input type="range" id="ctrl-engine" min="-100" max="100" step="10" value="0" oninput="updateShipControls()">
+            <div class="btn-mini-group engine-btn-group">
+                <button class="btn-mini" onclick="setEngine(0)">PARE</button>
+                <button class="btn-mini" onclick="setEngine(-50)">Atrás ½</button>
+                <button class="btn-mini" onclick="setEngine(50)">Avante ½</button>
+            </div>
+        </div>
+
+        <!-- Controle de Leme -->
+        <div>
+            <div class="slider-header">
+                <span>Leme</span>
+                <span id="lbl-rudder" style="color:#5bc0be;font-weight:bold;">MEIO (0°)</span>
+            </div>
+            <input type="range" id="ctrl-rudder" min="-35" max="35" step="5" value="0" oninput="updateShipControls()">
+            <div class="btn-mini-group rudder-btn-group">
+                <button class="btn-mini" onclick="setRudder(-35)">BB 35°</button>
+                <button class="btn-mini" onclick="setRudder(0)">MEIO</button>
+                <button class="btn-mini" onclick="setRudder(35)">BE 35°</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4.2. PAINEL DE AMARRAÇÃO (ESPIAS) -->
+    <div class="panel-card" id="mooring-controls">
+        <div class="panel-title">
+            <span>AMARRAÇÃO (ESPIAS)</span>
+            <span id="mooring-status" style="color:#facc15;">APROXIMAR</span>
+        </div>
+        <div class="mooring-grid" id="lines-grid"></div>
+    </div>
+
+    <!-- 4.3. PAINEL DOS REBOCADORES (Preenchido dinamicamente pelo JS) -->
+    <div id="tugs-container"></div>
+
+</div>
+
+    <!-- 5. Lógica principal: estado, áudio, física, desenho e animação -->
+    <script>
+    const canvas = document.getElementById('portCanvas');
+        const ctx = canvas.getContext('2d');
+
+// ==========================================================
+// 5.1. MODO NOTURNO E CONTROLES DE ILUMINAÇÃO
+// ==========================================================
+// --- MODO NOTURNO (INJETA BOTÃO AUTOMATICAMENTE NA BARRA SUPERIOR) ---
+let isNightMode = false;
+
+function initNightModeButton() {
+    const configGroup = document.querySelector('.config-group');
+    if (configGroup && !document.getElementById('btn-night-mode')) {
+        const btn = document.createElement('button');
+        btn.id = 'btn-night-mode';
+        btn.innerText = '🌙 NOTURNO: OFF';
+        btn.onclick = toggleNightMode;
+        configGroup.appendChild(btn);
+    }
+}
+
+function toggleNightMode() {
+    isNightMode = !isNightMode;
+    const btn = document.getElementById('btn-night-mode');
+    if (btn) {
+        btn.innerText = isNightMode ? '☀️ DIURNO' : '🌙 NOTURNO: OFF';
+        btn.style.background = isNightMode ? '#eab308' : '#3a506b';
+        btn.style.color = isNightMode ? '#0b132b' : '#ffffff';
+    }
+}
+
+// ==========================================================
+// 5.2. SISTEMA DE ÁUDIO NÁUTICO (WEB AUDIO API)
+// ==========================================================
+// --- SISTEMA DE ÁUDIO NÁUTICO POTENCIALIZADO (WEB AUDIO API) ---
+let audioCtx = null;
+let audioEnabled = true;
+let masterGain = null;
+let compressor = null;
+let engineOsc = null, engineSubOsc = null, engineHarmonicOsc = null;
+let engineGain = null, engineFilter = null;
+let waterGain = null, waterFilter = null, waterLfo = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+        compressor.knee.setValueAtTime(12, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+        compressor.attack.setValueAtTime(0.01, audioCtx.currentTime);
+        compressor.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(audioEnabled ? 1.8 : 0, audioCtx.currentTime);
+
+        compressor.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        engineOsc = audioCtx.createOscillator();
+        engineOsc.type = 'sawtooth';
+        engineOsc.frequency.value = 68;
+
+        engineSubOsc = audioCtx.createOscillator();
+        engineSubOsc.type = 'square';
+        engineSubOsc.frequency.value = 34;
+
+        engineHarmonicOsc = audioCtx.createOscillator();
+        engineHarmonicOsc.type = 'sawtooth';
+        engineHarmonicOsc.frequency.value = 136;
+
+        engineFilter = audioCtx.createBiquadFilter();
+        engineFilter.type = 'lowpass';
+        engineFilter.frequency.value = 340;
+        engineFilter.Q.value = 2.5;
+
+        engineGain = audioCtx.createGain();
+        engineGain.gain.value = 0;
+
+        engineOsc.connect(engineFilter);
+        engineSubOsc.connect(engineFilter);
+        engineHarmonicOsc.connect(engineFilter);
+        engineFilter.connect(engineGain);
+        engineGain.connect(compressor);
+
+        engineOsc.start();
+        engineSubOsc.start();
+        engineHarmonicOsc.start();
+
+        const bufferSize = audioCtx.sampleRate * 3;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.12;
+            b6 = white * 0.115926;
+        }
+
+        const waterNoise = audioCtx.createBufferSource();
+        waterNoise.buffer = noiseBuffer;
+        waterNoise.loop = true;
+
+        waterFilter = audioCtx.createBiquadFilter();
+        waterFilter.type = 'bandpass';
+        waterFilter.frequency.value = 320;
+        waterFilter.Q.value = 0.7;
+
+        waterGain = audioCtx.createGain();
+        waterGain.gain.value = 0.18;
+
+        waterLfo = audioCtx.createOscillator();
+        waterLfo.type = 'sine';
+        waterLfo.frequency.value = 0.28;
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 140;
+        waterLfo.connect(lfoGain);
+        lfoGain.connect(waterFilter.frequency);
+
+        waterNoise.connect(waterFilter);
+        waterFilter.connect(waterGain);
+        waterGain.connect(compressor);
+
+        waterNoise.start();
+        waterLfo.start();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function updateEngineAudio() {
+    if (!audioEnabled || !engineGain || !audioCtx) return;
+
+    const shipPower = Math.abs(ship.engine || 0) / 100;
+    let maxTugPower = 0;
+    if (tugs && tugs.length) {
+        tugs.forEach(t => {
+            if (t.active && t.mode !== 'stop') {
+                maxTugPower = Math.max(maxTugPower, (t.power || 0) / 100);
+            }
+        });
+    }
+
+    const totalLoad = Math.max(shipPower, maxTugPower * 0.85);
+    const speedMag = Math.hypot(ship.vx || 0, ship.vy || 0) / SCALE;
+    const now = audioCtx.currentTime;
+
+    if (totalLoad > 0.01) {
+        const baseFreq = shipPower > 0 ? (68 + shipPower * 52) : (85 + maxTugPower * 45);
+        engineOsc.frequency.setTargetAtTime(baseFreq, now, 0.08);
+        engineSubOsc.frequency.setTargetAtTime(baseFreq * 0.5, now, 0.08);
+        engineHarmonicOsc.frequency.setTargetAtTime(baseFreq * 2.0, now, 0.08);
+        engineFilter.frequency.setTargetAtTime(340 + totalLoad * 420, now, 0.08);
+        engineGain.gain.setTargetAtTime(0.28 + totalLoad * 0.45, now, 0.08);
+    } else {
+        if (simStarted && !simEnded) {
+            engineOsc.frequency.setTargetAtTime(56, now, 0.15);
+            engineSubOsc.frequency.setTargetAtTime(28, now, 0.15);
+            engineHarmonicOsc.frequency.setTargetAtTime(112, now, 0.15);
+            engineFilter.frequency.setTargetAtTime(210, now, 0.15);
+            engineGain.gain.setTargetAtTime(0.09, now, 0.15);
+        } else {
+            engineGain.gain.setTargetAtTime(0, now, 0.1);
+        }
+    }
+
+    if (waterGain && waterFilter) {
+        const wakeIntensity = Math.min(1, (speedMag * 0.08) + (totalLoad * 0.65));
+        const baseWaterVol = (simStarted && !simEnded) ? 0.22 : 0.08;
+        waterGain.gain.setTargetAtTime(baseWaterVol + wakeIntensity * 0.42, now, 0.15);
+        waterFilter.frequency.setTargetAtTime(280 + wakeIntensity * 480, now, 0.15);
+    }
+}
+
+function toggleAudio() {
+    audioEnabled = !audioEnabled;
+    const btn = document.getElementById('btn-audio-toggle');
+    if (btn) btn.innerText = audioEnabled ? '🔊 SOM: ON' : '🔇 SOM: OFF';
+    if (!audioEnabled && masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    } else if (audioEnabled) {
+        initAudio();
+        if (masterGain) masterGain.gain.setTargetAtTime(1.8, audioCtx.currentTime, 0.05);
+        updateEngineAudio();
+    }
+}
+
+function soundHorn(blasts = 1, duration = 0.35) {
+    if (!audioEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    for (let i = 0; i < blasts; i++) {
+        const start = now + i * (duration + 0.18);
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const osc3 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc2.type = 'sawtooth';
+        osc3.type = 'triangle';
+        osc1.frequency.setValueAtTime(130, start);
+        osc2.frequency.setValueAtTime(164, start);
+        osc3.frequency.setValueAtTime(260, start);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 680;
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.55, start + 0.05);
+        gain.gain.setValueAtTime(0.55, start + duration - 0.05);
+        gain.gain.linearRampToValueAtTime(0.001, start + duration);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        osc3.connect(filter);
+        filter.connect(gain);
+        gain.connect(compressor);
+
+        osc1.start(start);
+        osc2.start(start);
+        osc3.start(start);
+        osc1.stop(start + duration + 0.02);
+        osc2.stop(start + duration + 0.02);
+        osc3.stop(start + duration + 0.02);
+    }
+}
+
+function soundEffect(type) {
+    if (!audioEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    if (type === 'line') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(gain);
+        gain.connect(compressor);
+        osc.start(now);
+        osc.stop(now + 0.18);
+    } else if (type === 'fender') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.30);
+        gain.gain.setValueAtTime(0.65, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(compressor);
+        osc.start(now);
+        osc.stop(now + 0.33);
+    }
+}
+
+['click', 'touchstart', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, () => {
+        if (audioEnabled) {
+            initAudio();
+            updateEngineAudio();
+        }
+    }, { once: true });
+});
+
+// --- ESCALA RESPONSIVA DINÂMICA ---
+let SCALE = 1.35;
+let PIER_Y = Math.round(74 * SCALE); // Reduzido de 115 para 74 (sobe o cais e aumenta a área de mar)
+let FENDER_H = Math.round(9 * SCALE);
+
+
+function computeResponsiveScale() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w < 600) return Math.min(0.75, Math.max(0.48, w / 650));
+    if (w < 960) return 0.9;
+    return 1.35;
+}
+
+
+function resizeCanvas() {
+    const box = document.getElementById('main-area');
+    canvas.width = box.clientWidth || window.innerWidth;
+    canvas.height = box.clientHeight || (window.innerHeight - 230);
+    SCALE = computeResponsiveScale();
+    PIER_Y = Math.round(74 * SCALE); // Mantém o cais alto e otimiza o espaço do mar
+    FENDER_H = Math.round(9 * SCALE);
+}
+
+
+window.addEventListener('resize', () => {
+    resizeCanvas();
+    if (simStarted && !simEnded) resetSimulation();
+});
+const mainAreaObserver = new ResizeObserver(() => {
+    const oldWidth = canvas.width, oldHeight = canvas.height;
+    resizeCanvas();
+    if (simStarted && !simEnded && (oldWidth !== canvas.width || oldHeight !== canvas.height)) resetSimulation();
+});
+mainAreaObserver.observe(document.getElementById('main-area'));
+resizeCanvas();
+initNightModeButton();
+function getMooringDefs() {
+    return [
+        { id: 'lancanteProa', name: 'Lançante Proa', shipRatio: 0.85, bollardOffset: 175 * SCALE },
+        { id: 'travesProa',   name: 'Través Proa',   shipRatio: 0.65, bollardOffset: 110 * SCALE },
+        { id: 'springProa',   name: 'Spring Proa',   shipRatio: 0.45, bollardOffset: 35 * SCALE  },
+        { id: 'springPopa',   name: 'Spring Popa',   shipRatio: -0.45, bollardOffset: -35 * SCALE },
+        { id: 'travesPopa',   name: 'Través Popa',   shipRatio: -0.65, bollardOffset: -110 * SCALE },
+        { id: 'lancantePopa', name: 'Lançante Popa', shipRatio: -0.85, bollardOffset: -175 * SCALE }
+    ];
+}
+
+
+
+const linesGrid = document.getElementById('lines-grid');
+if (linesGrid) {
+    linesGrid.innerHTML = '';
+   getMooringDefs().forEach((def, idx) => {
+    linesGrid.innerHTML += `<button class="btn-line" id="btn-line-${def.id}" onclick="toggleLine(${idx})">${def.name}</button>`;
+});
+
+}
+function getShipSpecs() {
+    return {
+        small: {
+            tag: "FEEDER PORTA-CONTÊINER (140m)",
+            length: 140 * SCALE,
+            beam: 24 * SCALE,
+            mass: 1.0,
+            tugCount: 2,
+            tugForce: 15,
+            tugPositions: [
+                { name: "C-FALCÃO (POÇO DE VANTE)", short: "C-FALCÃO", role: "side", offsetRatio: 0.36 },
+                { name: "C-ALBATROZ (POÇO DE RÉ)", short: "C-ALBATROZ", role: "side", offsetRatio: -0.36 }
+            ]
+        },
+        medium: {
+            tag: "GRANELEIRO PANAMAX (225m)",
+            length: 200 * SCALE,
+            beam: 32 * SCALE,
+            mass: 2.2,
+            tugCount: 3,
+            tugForce: 19,
+            tugPositions: [
+                { name: "C-ÁGATA (POÇO DE VANTE)", short: "C-ÁGATA", role: "side", offsetRatio: 0.38 },
+                { name: "C-BRILHANTE (MEIO NAVIO)", short: "C-BRILHANTE", role: "side", offsetRatio: 0.0 },
+                { name: "C-PÉROLA (POÇO DE RÉ)", short: "C-PÉROLA", role: "side", offsetRatio: -0.38 }
+            ]
+        },
+                      large: {
+            tag: "MINERALEIRO CAPESIZE (300m)",
+            length: 260 * SCALE,
+            beam: 42 * SCALE,
+            mass: 4.0,
+            tugCount: 4,
+            tugForce: 24,
+            tugPositions: [
+                { name: "C-HARPIA (PROA CENTRO)", short: "C-HARPIA", role: "bow", offsetRatio: 0.52 },
+                { name: "C-CONDOR (POÇO DE VANTE)", short: "C-CONDOR", role: "side", offsetRatio: 0.34 },
+                { name: "C-TURQUESA (POÇO DE RÉ)", short: "C-TURQUESA", role: "side", offsetRatio: -0.34 },
+                { name: "C-ÁGATA (POPA CENTRO)", short: "C-ÁGATA", role: "stern", offsetRatio: -0.52 }
+            ]
+        }
+    };
+}
+
+
+
+let ship = {}, tugs = [], lines = [], parkedShips = [], envForce = { fx: 0, fy: 0, label: "" };
+let simEnded = false, simStarted = false, elapsedTime = 0, maxImpactSpeed = 0, fenderSoundCooldown = 0;
+
+const IMG_ASSETS = { small: new Image(), medium: new Image(), large: new Image(), tug: new Image() };
+IMG_ASSETS.small.src = 'feeder.png';
+IMG_ASSETS.medium.src = 'panamax.png';
+IMG_ASSETS.large.src = 'capesize.png';
+IMG_ASSETS.tug.src = 'rebocador.png';
+let currentSizeKey = 'medium';
+
+function startSimulator() {
+    document.getElementById('intro-screen').style.display = 'none';
+    simStarted = true;
+    initAudio();
+    soundHorn(1, 0.65);
+    requestAnimationFrame(() => {
+        resizeCanvas();
+        resetSimulation();
+    });
+}
+
+function buildTugPanels(spec) {
+    const container = document.getElementById('tugs-container');
+    container.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+        if (i < spec.tugCount) {
+            const pos = spec.tugPositions[i];
+            let buttonsHtml = '';
+            if (pos.role === 'bow') {
+                buttonsHtml = `
+                    <div class="tug-actions-grid">
+                        <button class="btn-tug" id="btn-ahead-${i}" onclick="setTugMode(${i},'ahead')">PUXAR AVANTE</button>
+                        <button class="btn-tug active-stop" id="btn-stop-${i}" onclick="setTugMode(${i},'stop')">PARAR</button>
+                        <button class="btn-tug" id="btn-push-${i}" onclick="setTugMode(${i},'push')">TRAVÊS BB (CAIS)</button>
+                        <button class="btn-tug" id="btn-pull-${i}" onclick="setTugMode(${i},'pull')">TRAVÊS BE (FORA)</button>
+                    </div>`;
+            } else if (pos.role === 'stern') {
+                buttonsHtml = `
+                    <div class="tug-actions-grid">
+                        <button class="btn-tug" id="btn-astern-${i}" onclick="setTugMode(${i},'astern')">PUXAR A RÉ</button>
+                        <button class="btn-tug active-stop" id="btn-stop-${i}" onclick="setTugMode(${i},'stop')">PARAR</button>
+                        <button class="btn-tug" id="btn-push-${i}" onclick="setTugMode(${i},'push')">TRAVÊS BB (CAIS)</button>
+                        <button class="btn-tug" id="btn-pull-${i}" onclick="setTugMode(${i},'pull')">TRAVÊS BE (FORA)</button>
+                    </div>`;
+            } else {
+                buttonsHtml = `
+                    <div class="tug-actions-row">
+                        <button class="btn-tug" id="btn-push-${i}" onclick="setTugMode(${i},'push')">EMPURRAR</button>
+                        <button class="btn-tug active-stop" id="btn-stop-${i}" onclick="setTugMode(${i},'stop')">PARAR</button>
+                        <button class="btn-tug" id="btn-pull-${i}" onclick="setTugMode(${i},'pull')">PUXAR</button>
+                    </div>`;
+            }
+            container.innerHTML += `
+                <div class="tug-card" id="tug-card-${i}">
+                    <div class="tug-header"><span>${pos.name}</span><span id="tug-pwr-lbl-${i}">50%</span></div>
+                    ${buttonsHtml}
+                    <input type="range" id="tug-pwr-${i}" min="10" max="100" step="10" value="50" oninput="setTugPower(${i},this.value)">
+                </div>`;
+        } else {
+            container.innerHTML += `
+                <div class="tug-card disabled">
+                    <div class="tug-header"><span>REB ${i + 1} - INDISPONÍVEL</span><span>--</span></div>
+                    <div style="font-size:10px;color:#64748b;text-align:center;margin:auto;">Não requerido para este porte</div>
+                </div>`;
+        }
+    }
+}
+
+
+// 5.6. INICIALIZAÇÃO E REINICIALIZAÇÃO DA SIMULAÇÃO
+function resetSimulation() {
+    resizeCanvas();
+    const specs = getShipSpecs();
+    const spec = specs[document.getElementById('ship-size').value];
+    const scenario = document.getElementById('scenario-type').value;
+    const mode = document.getElementById('maneuver-mode').value;
+    const env = document.getElementById('env-cond').value;
+
+    document.getElementById('ship-tag').innerText = spec.tag;
+    currentSizeKey = document.getElementById('ship-size').value;
+    const previewEl = document.getElementById('img-ship-preview');
+    if (previewEl) {
+        previewEl.style.display = 'block';
+        previewEl.src = currentSizeKey === 'small' ? 'feeder.png' : (currentSizeKey === 'large' ? 'capesize.png' : 'panamax.png');
+    }
+
+    document.getElementById('modal-overlay').style.display = 'none';
+    simEnded = false;
+    elapsedTime = 0;
+    maxImpactSpeed = 0;
+
+    if (env === 'calm') envForce = { fx: 0, fy: 0, label: "CALMO (0 kt)" };
+    else if (env === 'offshore') envForce = { fx: 1.2, fy: 2.6, label: "MARÉ ENCHENTE + VENTO TERRAL (AFASTA)" };
+    else envForce = { fx: -1.2, fy: -2.6, label: "MARÉ VAZANTE + VENTO TRAVÊS (EMPURRA CAIS)" };
+
+    const cx = canvas.width / 2;
+            const berthHalfSpan = (spec.length / 2) + ((scenario === 'confined' ? 45 : 175) * SCALE);
+
+    const berthStart = cx - berthHalfSpan;
+    const berthEnd = cx + berthHalfSpan;
+
+    parkedShips = [];
+    if (scenario === 'confined') {
+        parkedShips.push({ x: berthStart - (95 * SCALE), y: PIER_Y + (22 * SCALE), length: 140 * SCALE, beam: 26 * SCALE });
+        parkedShips.push({ x: berthEnd + (95 * SCALE), y: PIER_Y + (22 * SCALE), length: 140 * SCALE, beam: 26 * SCALE });
+    }
+
+    const maxSafeY = canvas.height - spec.beam - (35 * SCALE);
+    let startX = cx - (40 * SCALE);
+    let startY = Math.min(PIER_Y + (150 * SCALE) + spec.beam / 2, maxSafeY);
+    let startHeading = -0.08;
+    if (mode === 'unberthing') {
+        startX = cx;
+        startY = PIER_Y + FENDER_H + spec.beam / 2;
+        startHeading = 0;
+    } else if (scenario === 'basin') {
+        startX = cx + (80 * SCALE);
+        startY = Math.min(PIER_Y + (180 * SCALE) + spec.beam / 2, maxSafeY);
+        startHeading = Math.PI;
+    }
+
+    ship = { x: startX, y: startY, heading: startHeading, vx: 0, vy: 0, angularVel: 0, engine: 0, rudder: 0, spec, mode, scenario, berthStart, berthEnd, cx };
+
+    lines = getMooringDefs().map(d => ({ ...d, secured: mode === 'unberthing' }));
+    updateMooringUI(false);
+
+    buildTugPanels(spec);
+    tugs = [];
+    for (let i = 0; i < 4; i++) {
+        if (i < spec.tugCount) {
+            tugs.push({ active: true, short: spec.tugPositions[i].short, role: spec.tugPositions[i].role, offsetRatio: spec.tugPositions[i].offsetRatio, mode: 'stop', power: 50 });
+        } else {
+            tugs.push({ active: false, short: '', role: 'none', mode: 'stop', power: 0, offsetRatio: 0 });
+        }
+    }
+
+    setEngine(0);
+    setRudder(0);
+    updateEngineAudio();
+}
+
+function setEngine(v) {
+    if (audioEnabled) initAudio();
+    const prev = ship.engine || 0;
+    document.getElementById('ctrl-engine').value = v;
+    updateShipControls();
+    if (simStarted && v < 0 && prev >= 0) soundHorn(3, 0.22);
+}
+
+function setRudder(v) {
+    if (audioEnabled) initAudio();
+    const prev = ship.rudder || 0;
+    document.getElementById('ctrl-rudder').value = v;
+    updateShipControls();
+    if (simStarted && v > 0 && prev <= 0) soundHorn(1, 0.22);
+    if (simStarted && v < 0 && prev >= 0) soundHorn(2, 0.22);
+}
+
+function updateShipControls() {
+    if (audioEnabled) initAudio();
+    ship.engine = parseInt(document.getElementById('ctrl-engine').value);
+    ship.rudder = parseInt(document.getElementById('ctrl-rudder').value);
+    document.getElementById('lbl-engine').innerText = ship.engine === 0 ? 'PARE (0%)' : (ship.engine > 0 ? `AVANTE ${ship.engine}%` : `ATRÁS ${Math.abs(ship.engine)}%`);
+    document.getElementById('lbl-rudder').innerText = ship.rudder === 0 ? 'MEIO (0°)' : (ship.rudder < 0 ? `BB ${Math.abs(ship.rudder)}°` : `BE ${ship.rudder}°`);
+    updateEngineAudio();
+}
+
+function setTugMode(i, m) {
+    if (!tugs[i]?.active) return;
+    if (audioEnabled) initAudio();
+    tugs[i].mode = m;
+    ['ahead', 'astern', 'push', 'pull', 'stop'].forEach(k => {
+        const btn = document.getElementById(`btn-${k}-${i}`);
+        if (!btn) return;
+        if (m === k) {
+            if (k === 'push') btn.className = 'btn-tug active-push';
+            else if (k === 'pull') btn.className = 'btn-tug active-pull';
+            else if (k === 'ahead' || k === 'astern') btn.className = 'btn-tug active-long';
+            else btn.className = 'btn-tug active-stop';
+        } else {
+            btn.className = 'btn-tug';
+        }
+    });
+    updateEngineAudio();
+}
+
+function setTugPower(i, v) {
+    if (tugs[i]) {
+        if (audioEnabled) initAudio();
+        tugs[i].power = parseInt(v);
+        document.getElementById(`tug-pwr-lbl-${i}`).innerText = `${v}%`;
+        updateEngineAudio();
+    }
+}
+
+function toggleLine(id) {
+    const halfB = ship.spec.beam / 2;
+    const distToPier = (ship.y - halfB) - (PIER_Y + FENDER_H);
+    const normHeading = Math.atan2(Math.sin(ship.heading), Math.cos(ship.heading));
+    const angleDeg = Math.abs(normHeading * 180 / Math.PI);
+    const inPosition = (distToPier <= 6 * SCALE && angleDeg <= 5 && Math.abs(ship.x - ship.cx) <= 45 * SCALE);
+
+    if (!lines[id].secured && !inPosition) return;
+    lines[id].secured = !lines[id].secured;
+    soundEffect('line');
+
+    const securedCount = lines.filter(l => l.secured).length;
+    if (ship.mode === 'berthing' && securedCount === 6) {
+        soundHorn(1, 0.8);
+        generateReport(true, "ATRACAÇÃO E AMARRAÇÃO CONCLUÍDAS", "Todos os 6 cabos (Lançantes, Traveses e Springs) foram passados e tesados com segurança.");
+    }
+}
+
+function updateMooringUI(inPosition) {
+    const securedCount = lines.filter(l => l.secured).length;
+    document.getElementById('hud-lines').innerText = `${securedCount}/6`;
+    const statusEl = document.getElementById('mooring-status');
+
+    if (securedCount === 6) {
+        statusEl.innerText = "AMARRADO (6/6)";
+        statusEl.style.color = "#4ade80";
+    } else if (securedCount > 0) {
+        statusEl.innerText = `PASSANDO (${securedCount}/6)`;
+        statusEl.style.color = "#38bdf8";
+    } else if (inPosition) {
+        statusEl.innerText = "PRONTO P/ CABOS!";
+        statusEl.style.color = "#facc15";
+    } else {
+        statusEl.innerText = ship.mode === 'berthing' ? "APROXIMAR CAIS" : "CABOS LARGADOS";
+        statusEl.style.color = "#94a3b8";
+    }
+
+    lines.forEach(line => {
+        const btn = document.getElementById(`btn-line-${line.id}`);
+        if (line.secured) btn.className = "btn-line secured";
+        else if (inPosition) btn.className = "btn-line ready";
+        else btn.className = "btn-line";
+    });
+}
+
+function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function generateReport(success, title, desc) {
+    simEnded = true;
+    if (engineGain && audioCtx) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+
+    document.getElementById('cert-doc-title').innerText = success ? "CERTIFICADO DE PROFICIÊNCIA EM MANOBRA" : "RELATÓRIO DE OCORRÊNCIA NA MANOBRA";
+    const titleEl = document.getElementById('modal-title');
+    titleEl.innerText = title;
+    titleEl.style.color = success ? "#4ade80" : "#f87171";
+    document.getElementById('modal-desc').innerText = desc;
+
+    const normHeading = Math.atan2(Math.sin(ship.heading), Math.cos(ship.heading));
+    const angleDeg = Math.abs(normHeading * 180 / Math.PI);
+    const offsetMeters = Math.round((Math.abs(ship.x - ship.cx) / SCALE) * 0.5);
+
+    let grade = "REPROVADO";
+    let gradeColor = "#f87171";
+    if (success) {
+        if (maxImpactSpeed <= 8 && angleDeg <= 2 && offsetMeters <= 8) {
+            grade = "CONCEITO A+";
+            gradeColor = "#4ade80";
+        } else if (maxImpactSpeed <= 13 && angleDeg <= 4) {
+            grade = "CONCEITO A";
+            gradeColor = "#4ade80";
+        } else {
+            grade = "CONCEITO B";
+            gradeColor = "#facc15";
+        }
+    }
+
+    const gradeEl = document.getElementById('report-grade');
+    gradeEl.innerText = grade;
+    gradeEl.style.color = gradeColor;
+
+    const scenName = document.getElementById('scenario-type').selectedOptions[0].text;
+    const envName = document.getElementById('env-cond').selectedOptions[0].text;
+    const periodLabel = isNightMode ? "Noturno" : "Diurno";
+    document.getElementById('rep-ship').innerText = `${ship.spec.tag} | ${scenName} (${periodLabel})`;
+    document.getElementById('rep-env').innerText = envName;
+    document.getElementById('rep-time').innerText = formatTime(elapsedTime);
+    document.getElementById('rep-impact').innerText = `${maxImpactSpeed.toFixed(1)} cm/s (Máx. 18 cm/s)`;
+    document.getElementById('rep-align').innerText = `${angleDeg.toFixed(1)}° | Desvio: ${offsetMeters} m`;
+
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('pt-BR') + ' às ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const authCode = 'CPL-' + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById('rep-date').innerText = `Emitido em ${dateStr}`;
+    document.getElementById('rep-code').innerText = `Código de Autenticação: ${authCode} • Simulador Portuário Idealizado e Criado por Cmte. Paulo Leite`;
+
+    document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+// 5.3. ATUALIZAÇÃO DA FÍSICA: movimento, forças e interação
+function updatePhysics(dt) {
+    if (!simStarted || simEnded) return;
+    elapsedTime += dt;
+    if (fenderSoundCooldown > 0) fenderSoundCooldown -= dt;
+
+    const spec = ship.spec, cosH = Math.cos(ship.heading), sinH = Math.sin(ship.heading);
+    let vF = (ship.vx * cosH + ship.vy * sinH) / SCALE, vL = (-ship.vx * sinH + ship.vy * cosH) / SCALE;
+    let fF = (ship.engine / 100) * 28, fL = 0;
+    let torque = (ship.rudder / 35) * (vF + (ship.engine / 100) * 6) * 0.048;
+
+    tugs.forEach(tug => {
+        if (!tug.active || tug.mode === 'stop') return;
+        const force = (tug.power / 100) * spec.tugForce;
+        if (tug.mode === 'ahead') {
+            fF += force * 0.85;
+        } else if (tug.mode === 'astern') {
+            fF -= force * 0.85;
+        } else if (tug.mode === 'push' || tug.mode === 'pull') {
+            const mag = (tug.mode === 'push' ? -1 : 1) * force;
+            fL += mag;
+            torque += (mag * tug.offsetRatio * (spec.length / SCALE) * 0.5) * 0.00032;
+        }
+    });
+
+    const envF = envForce.fx * cosH + envForce.fy * sinH;
+    const envL = -envForce.fx * sinH + envForce.fy * cosH;
+    fF += envF * 0.6;
+    fL += envL * 1.4;
+
+    vF += ((fF - (vF * Math.abs(vF) * 0.08 + vF * 0.35)) / spec.mass) * dt;
+    vL += ((fL - (vL * Math.abs(vL) * 0.65 + vL * 1.4)) / spec.mass) * dt;
+    ship.angularVel += ((torque - ship.angularVel * 2.2) / spec.mass) * dt;
+
+    const securedCount = lines.filter(l => l.secured).length;
+    if (securedCount > 0) {
+        const damp = Math.max(0.05, 1 - (securedCount * 0.16));
+        vF *= damp;
+        vL *= damp;
+        ship.angularVel *= damp;
+        if (ship.mode === 'unberthing' && (Math.abs(ship.engine) > 20 || tugs.some(t => (t.mode === 'pull' || t.mode === 'astern' || t.mode === 'ahead') && t.power >= 50))) {
+            soundEffect('line');
+            return generateReport(false, "RUPTURA DE ESPIAS!", "Você tentou puxar ou acelerar o navio antes de largar todos os cabos de amarração!");
+        }
+    }
+
+    ship.heading += ship.angularVel * dt;
+    ship.vx = (vF * Math.cos(ship.heading) - vL * Math.sin(ship.heading)) * SCALE;
+    ship.vy = (vF * Math.sin(ship.heading) + vL * Math.cos(ship.heading)) * SCALE;
+    ship.x += ship.vx * dt;
+    ship.y += ship.vy * dt;
+
+    updateEngineAudio();
+
+    const halfB = spec.beam / 2, halfL = spec.length / 2;
+    const distToPier = (ship.y - halfB) - (PIER_Y + FENDER_H);
+    const normHeading = Math.atan2(Math.sin(ship.heading), Math.cos(ship.heading));
+    const angleDeg = Math.abs(normHeading * 180 / Math.PI);
+
+    for (let ps of parkedShips) {
+        if (Math.abs(ship.x - ps.x) < (halfL + ps.length / 2 - (8 * SCALE)) && Math.abs(ship.y - ps.y) < (halfB + ps.beam / 2 - (4 * SCALE))) {
+            soundEffect('fender');
+            return generateReport(false, "ABALROAMENTO NO PORTO!", "O casco colidiu com uma das embarcações atracadas no berço vizinho.");
+        }
+    }
+
+    if (distToPier <= 0) {
+        const impact = (Math.abs(ship.vy) / SCALE) * 4.5;
+        if (impact > 1.5 && fenderSoundCooldown <= 0) {
+            soundEffect('fender');
+            fenderSoundCooldown = 1.5;
+        }
+        if (impact > maxImpactSpeed) maxImpactSpeed = impact;
+
+        if (ship.x - halfL < ship.berthStart - (15 * SCALE) || ship.x + halfL > ship.berthEnd + (15 * SCALE)) {
+            return generateReport(false, "COLISÃO FORA DO BERÇO!", "A proa ou popa atingiu o cais fora da área protegida pelas defensas.");
+        }
+        if (impact > 18) return generateReport(false, "IMPACTO VIOLENTO NAS DEFENSAS!", `Velocidade de toque de ${impact.toFixed(1)} cm/s excedeu o limite seguro (máx. 18 cm/s).`);
+        if (angleDeg > 6) return generateReport(false, "TOQUE DESALINHADO!", `Ângulo de ${angleDeg.toFixed(1)}° com o cais (máx. 6°).`);
+
+        ship.y = PIER_Y + FENDER_H + halfB;
+        if (ship.vy < 0) ship.vy = 0;
+        ship.angularVel *= 0.4;
+    }
+
+    const inPosition = (distToPier <= 6 * SCALE && angleDeg <= 5 && Math.abs(ship.x - ship.cx) <= 45 * SCALE);
+    updateMooringUI(inPosition);
+
+    if (ship.mode === 'unberthing' && securedCount === 0 && distToPier > 165 * SCALE) {
+        soundHorn(1, 0.8);
+        generateReport(true, "DESATRACAÇÃO CONCLUÍDA!", "Todos os cabos foram largados e o navio seguiu com segurança para o canal.");
+    }
+
+    if (ship.x < 30 || ship.x > canvas.width - 30 || ship.y > canvas.height - 20) {
+        generateReport(false, "FORA DA ÁREA DE MANOBRA!", "O navio ultrapassou os limites da bacia portuária.");
+    }
+}
+
+function drawNavLight(x, y, color, radius) {
+    ctx.save();
+    const grad = ctx.createRadialGradient(x, y, 1, x, y, radius * 3.5);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.4, color.replace('1)', '0.45)'));
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawCamorimTug(x, y, angle, tug, idx) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const tHalfL = 16 * SCALE;
+    const tHalfB = 9 * SCALE;
+
+    if (tug.mode !== 'stop') {
+        const wash = (10 + (tug.power / 100) * 22) * SCALE;
+        ctx.fillStyle = isNightMode ? 'rgba(148, 163, 184, 0.35)' : 'rgba(241, 245, 249, 0.5)';
+        ctx.beginPath();
+        if (tug.mode === 'push' || tug.mode === 'ahead') {
+            ctx.moveTo(-13 * SCALE, -5 * SCALE);
+            ctx.lineTo(-13 * SCALE - wash, -10 * SCALE);
+            ctx.lineTo(-13 * SCALE - wash, 10 * SCALE);
+            ctx.lineTo(-13 * SCALE, 5 * SCALE);
+        } else {
+            ctx.moveTo(13 * SCALE, -5 * SCALE);
+            ctx.lineTo(13 * SCALE + wash, -10 * SCALE);
+            ctx.lineTo(13 * SCALE + wash, 10 * SCALE);
+            ctx.lineTo(13 * SCALE, 5 * SCALE);
+        }
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    if (IMG_ASSETS.tug.complete && IMG_ASSETS.tug.naturalWidth > 0) {
+        ctx.drawImage(IMG_ASSETS.tug, -tHalfL, -tHalfB, tHalfL * 2, tHalfB * 2);
+    } else {
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(-14 * SCALE, -6 * SCALE, 28 * SCALE, 12 * SCALE);
+        ctx.fillStyle = '#b91c1c';
+        ctx.fillRect(-12 * SCALE, -4 * SCALE, 10 * SCALE, 8 * SCALE);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-2 * SCALE, -4 * SCALE, 10 * SCALE, 8 * SCALE);
+    }
+
+    // Luzes de navegação e reboque no modo noturno
+    if (isNightMode) {
+        drawNavLight(0, 0, 'rgba(250, 204, 21, 1)', 3.2 * SCALE); // Luz amarela de reboque
+        drawNavLight(tHalfL * 0.4, -tHalfB * 0.8, 'rgba(239, 68, 68, 1)', 2.2 * SCALE); // Bombordo
+        drawNavLight(tHalfL * 0.4, tHalfB * 0.8, 'rgba(34, 197, 94, 1)', 2.2 * SCALE); // Boreste
+    }
+
+    ctx.fillStyle = '#facc15';
+    ctx.font = `bold ${Math.max(8, Math.round(8 * SCALE))}px sans-serif`;
+    ctx.fillText(tug.short || `C-${idx + 1}`, -15 * SCALE, -11 * SCALE);
+    ctx.restore();
+}
+
+function drawWindsock() {
+    const wx = canvas.width - (36 * SCALE);
+    const wy = PIER_Y - (42 * SCALE);
+    ctx.save();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(wx, PIER_Y - (6 * SCALE));
+    ctx.lineTo(wx, wy);
+    ctx.stroke();
+
+    const windAngle = envForce.fy === 0 ? Math.PI / 2 : (envForce.fy > 0 ? Math.PI * 0.42 : -Math.PI * 0.42);
+    const wave = Math.sin(elapsedTime * 6) * 0.08;
+    ctx.translate(wx, wy);
+    ctx.rotate(windAngle + wave);
+
+    const sockLen = envForce.fy === 0 ? 12 * SCALE : 24 * SCALE;
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(0, -3 * SCALE);
+    ctx.lineTo(sockLen, -1.5 * SCALE);
+    ctx.lineTo(sockLen, 1.5 * SCALE);
+    ctx.lineTo(0, 3 * SCALE);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    if (isNightMode) {
+        drawNavLight(wx, wy - 4 * SCALE, 'rgba(255, 255, 255, 0.9)', 3 * SCALE);
+    }
+}
+
+// 5.4. DESENHO DO CENÁRIO, NAVIO, REBOCADORES E TELEMETRIA
+function draw() {
+    if (!ship || !ship.spec) return;
+    const spec = ship.spec, halfL = spec.length / 2, halfB = spec.beam / 2;
+
+    // Mar (Diurno vs Noturno)
+    const seaGrad = ctx.createLinearGradient(0, PIER_Y, 0, canvas.height);
+    if (isNightMode) {
+        seaGrad.addColorStop(0, '#04121d');
+        seaGrad.addColorStop(0.4, '#020b14');
+        seaGrad.addColorStop(1, '#01050a');
+    } else {
+        seaGrad.addColorStop(0, '#0c3547');
+        seaGrad.addColorStop(0.35, '#092638');
+        seaGrad.addColorStop(1, '#051624');
+    }
+    ctx.fillStyle = seaGrad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Setas de vento/maré
+    if (envForce.fy !== 0) {
+        const flow = (elapsedTime * 28) % 60;
+        ctx.strokeStyle = isNightMode ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 2;
+        for (let ax = 60; ax < canvas.width - 40; ax += 150) {
+            for (let ay = PIER_Y + 40; ay < canvas.height - 40; ay += 90) {
+                const shiftY = envForce.fy > 0 ? flow : -flow;
+                const py = ay + shiftY;
+                ctx.beginPath();
+                if (envForce.fy > 0) {
+                    ctx.moveTo(ax, py - 10);
+                    ctx.lineTo(ax + 5, py + 10);
+                    ctx.lineTo(ax + 1, py + 5);
+                    ctx.moveTo(ax + 5, py + 10);
+                    ctx.lineTo(ax + 9, py + 4);
+                } else {
+                    ctx.moveTo(ax + 5, py + 10);
+                    ctx.lineTo(ax, py - 10);
+                    ctx.lineTo(ax - 4, py - 4);
+                    ctx.moveTo(ax, py - 10);
+                    ctx.lineTo(ax + 5, py - 5);
+                }
+                ctx.stroke();
+            }
+        }
+    }
+
+    // Linha do canal + Boias luminosas no modo noturno
+    const channelY = PIER_Y + (180 * SCALE);
+    ctx.strokeStyle = isNightMode ? 'rgba(91,192,190,0.14)' : 'rgba(91,192,190,0.22)';
+    ctx.setLineDash([12, 12]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, channelY);
+    ctx.lineTo(canvas.width, channelY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (isNightMode) {
+        const blink = Math.sin(elapsedTime * 4) > 0;
+        if (blink) {
+            for (let bx = 80; bx < canvas.width - 60; bx += 220) {
+                drawNavLight(bx, channelY, 'rgba(34, 197, 94, 1)', 3.2 * SCALE);
+            }
+        }
+    }
+
+    // Cais (Diurno vs Noturno)
+    const pierGrad = ctx.createLinearGradient(0, 0, 0, PIER_Y);
+    if (isNightMode) {
+        pierGrad.addColorStop(0, '#1e293b');
+        pierGrad.addColorStop(0.85, '#0f172a');
+        pierGrad.addColorStop(1, '#090d16');
+    } else {
+        pierGrad.addColorStop(0, '#475569');
+        pierGrad.addColorStop(0.85, '#334155');
+        pierGrad.addColorStop(1, '#1e293b');
+    }
+    ctx.fillStyle = pierGrad;
+    ctx.fillRect(0, 0, canvas.width, PIER_Y);
+    ctx.fillStyle = isNightMode ? '#a16207' : '#eab308';
+    ctx.fillRect(0, PIER_Y - (5 * SCALE), canvas.width, 5 * SCALE);
+
+    // Postes de iluminação do cais no Modo Noturno
+    if (isNightMode) {
+        for (let lx = 70; lx < canvas.width - 50; lx += 160) {
+            const beamGrad = ctx.createRadialGradient(lx, PIER_Y - 12 * SCALE, 4, lx, PIER_Y + 25 * SCALE, 85 * SCALE);
+            beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.26)');
+            beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.arc(lx, PIER_Y + 15 * SCALE, 85 * SCALE, 0, Math.PI * 2);
+            ctx.fill();
+            drawNavLight(lx, PIER_Y - 18 * SCALE, 'rgba(254, 240, 138, 1)', 2.8 * SCALE);
+        }
+    }
+
+    drawWindsock();
+
+    // Berço
+    const bW = ship.berthEnd - ship.berthStart;
+    ctx.fillStyle = isNightMode ? 'rgba(74,222,128,0.18)' : 'rgba(74,222,128,0.14)';
+    ctx.fillRect(ship.berthStart, PIER_Y - (36 * SCALE), bW, 30 * SCALE);
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(ship.berthStart, PIER_Y - (36 * SCALE), bW, 30 * SCALE);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `bold ${Math.max(9, Math.round(11 * SCALE))}px sans-serif`;
+    ctx.fillText("BERÇO 01 - ÁREA DE ATRACAÇÃO", ship.cx - (82 * SCALE), PIER_Y - (20 * SCALE));
+
+    // Balizamento luminoso nas extremidades do berço no modo noturno
+    if (isNightMode) {
+        drawNavLight(ship.berthStart, PIER_Y - 4 * SCALE, 'rgba(239, 68, 68, 1)', 3.5 * SCALE);
+        drawNavLight(ship.berthEnd, PIER_Y - 4 * SCALE, 'rgba(34, 197, 94, 1)', 3.5 * SCALE);
+        drawNavLight(ship.cx, PIER_Y - 4 * SCALE, 'rgba(56, 189, 248, 1)', 3.2 * SCALE);
+    }
+
+    // Defensas e Cabeços
+    for (let fx = ship.berthStart + (15 * SCALE); fx <= ship.berthEnd - (15 * SCALE); fx += (42 * SCALE)) {
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(fx - (11 * SCALE), PIER_Y, 22 * SCALE, FENDER_H);
+    }
+    getMooringDefs().forEach(def => {
+        const bx = ship.cx + def.bollardOffset;
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(bx, PIER_Y - (10 * SCALE), 4 * SCALE, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Navios Estacionados
+    parkedShips.forEach(ps => {
+        ctx.fillStyle = isNightMode ? '#1e293b' : '#334155';
+        ctx.strokeStyle = isNightMode ? '#64748b' : '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(ps.x - ps.length / 2, ps.y - ps.beam / 2, ps.length, ps.beam);
+        ctx.strokeRect(ps.x - ps.length / 2, ps.y - ps.beam / 2, ps.length, ps.beam);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `bold ${Math.max(8, Math.round(10 * SCALE))}px sans-serif`;
+        ctx.fillText("NAVIO ATRACADO", ps.x - (42 * SCALE), ps.y + (4 * SCALE));
+        if (isNightMode) {
+            drawNavLight(ps.x - ps.length / 2 + 6, ps.y, 'rgba(255, 255, 255, 0.9)', 2.5 * SCALE);
+            drawNavLight(ps.x + ps.length / 2 - 6, ps.y, 'rgba(255, 255, 255, 0.9)', 2.5 * SCALE);
+        }
+    });
+
+    // Espias Tesadas
+    const cosH = Math.cos(ship.heading), sinH = Math.sin(ship.heading);
+    lines.forEach(line => {
+        if (!line.secured) return;
+        const localX = line.shipRatio * halfL, localY = -halfB;
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ship.x + (localX * cosH - localY * sinH), ship.y + (localX * sinH + localY * cosH));
+        ctx.lineTo(ship.cx + line.bollardOffset, PIER_Y - (10 * SCALE));
+        ctx.stroke();
+    });
+
+    // Navio Principal
+    ctx.save();
+    ctx.translate(ship.x, ship.y);
+    ctx.rotate(ship.heading);
+    const activeImg = IMG_ASSETS[currentSizeKey];
+    if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
+        if (isNightMode) ctx.filter = 'brightness(0.78)';
+        ctx.drawImage(activeImg, -halfL - (10 * SCALE), -halfB - (4 * SCALE), spec.length + (24 * SCALE), spec.beam + (8 * SCALE));
+        ctx.filter = 'none';
+    } else {
+        ctx.fillStyle = spec.tugCount === 2 ? '#0369a1' : '#0f172a';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-halfL + (10 * SCALE), -halfB);
+        ctx.lineTo(halfL - (32 * SCALE), -halfB);
+        ctx.quadraticCurveTo(halfL + (6 * SCALE), -halfB + (4 * SCALE), halfL + (16 * SCALE), 0);
+        ctx.quadraticCurveTo(halfL + (6 * SCALE), halfB - (4 * SCALE), halfL - (32 * SCALE), halfB);
+        ctx.lineTo(-halfL + (10 * SCALE), halfB);
+        ctx.quadraticCurveTo(-halfL, 0, -halfL + (10 * SCALE), -halfB);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    // Luzes de Navegação Regulamentares (RIPEAM) no Modo Noturno
+    if (isNightMode) {
+        // Luz Encarnada (Bombordo - lado esquerdo / cais)
+        drawNavLight(halfL * 0.25, -halfB * 0.92, 'rgba(239, 68, 68, 1)', 3.5 * SCALE);
+        // Luz Verde (Boreste - lado direito / mar)
+        drawNavLight(halfL * 0.25, halfB * 0.92, 'rgba(34, 197, 94, 1)', 3.5 * SCALE);
+        // Luzes de Mastro (Brancas)
+        drawNavLight(halfL * 0.78, 0, 'rgba(255, 255, 255, 1)', 3.8 * SCALE);
+        drawNavLight(-halfL * 0.45, 0, 'rgba(255, 255, 255, 1)', 3.8 * SCALE);
+        // Luz de Alcançado (Popa branca)
+        drawNavLight(-halfL * 0.92, 0, 'rgba(254, 240, 138, 1)', 3 * SCALE);
+    }
+
+    // Rebocadores Camorim
+    tugs.forEach((tug, idx) => {
+        if (!tug.active) return;
+        let attachX = 0, attachY = 0, tugX = 0, tugY = 0, tugAngle = 0;
+        if (tug.role === 'bow') {
+            attachX = halfL + (16 * SCALE);
+            attachY = 0;
+            tugX = halfL + (34 * SCALE);
+            tugY = 0;
+            tugAngle = tug.mode === 'push' ? -Math.PI / 2 : (tug.mode === 'pull' ? Math.PI / 2 : 0);
+        } else if (tug.role === 'stern') {
+            attachX = -halfL + (4 * SCALE);
+            attachY = 0;
+            tugX = -halfL - (26 * SCALE);
+            tugY = 0;
+            tugAngle = tug.mode === 'push' ? -Math.PI / 2 : (tug.mode === 'pull' ? Math.PI / 2 : Math.PI);
+        } else {
+            attachX = tug.offsetRatio * halfL;
+            attachY = halfB;
+            tugX = attachX;
+            tugY = halfB + (18 * SCALE);
+            tugAngle = tug.mode === 'pull' ? Math.PI / 2 : -Math.PI / 2;
+        }
+        ctx.strokeStyle = tug.mode !== 'stop' ? '#38bdf8' : '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(attachX, attachY);
+        ctx.lineTo(tugX, tugY);
+        ctx.stroke();
+        drawCamorimTug(tugX, tugY, tugAngle, tug, idx);
+    });
+    ctx.restore();
+
+    // Texto da Condição Ambiental no rodapé da água
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.95)';
+    ctx.font = `bold ${Math.max(9, Math.round(11 * SCALE))}px sans-serif`;
+    const periodText = isNightMode ? " | PERÍODO: NOTURNO" : "";
+    ctx.fillText(`AMBIENTE: ${envForce.label}${periodText}`, 12, canvas.height - 10);
+
+    document.getElementById('hud-time').innerText = formatTime(elapsedTime);
+    document.getElementById('hud-speed').innerText = `${((Math.hypot(ship.vx, ship.vy) / SCALE) * 0.15).toFixed(1)} kt`;
+    document.getElementById('hud-lat-speed').innerText = `${((Math.abs(ship.vy) / SCALE) * 4.5).toFixed(1)} cm/s`;
+    let hDeg = Math.round(90 + (ship.heading * 180 / Math.PI)) % 360;
+    if (hDeg < 0) hDeg += 360;
+    document.getElementById('hud-heading').innerText = `${String(hDeg).padStart(3, '0')}°`;
+    document.getElementById('hud-dist').innerText = `${Math.max(0, Math.round((((ship.y - halfB) - (PIER_Y + FENDER_H)) / SCALE) * 0.5))} m`;
+}
+
+// 5.5. CICLO PRINCIPAL DE ANIMAÇÃO (requestAnimationFrame)
+let lastTime = performance.now();
+function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    updatePhysics(dt);
+    draw();
+    requestAnimationFrame(loop);
+}
+
+resetSimulation();
+requestAnimationFrame(loop);
+
+
+    </script>
+      
+    <!-- 6. Módulos complementares externos (carregados uma única vez) -->
+    <script src="vhf.js"></script>
+    <script src="recordes.js"></script> <!-- ou o nome que você deu ao arquivo 3 -->
+    <script src="treino.js"></script> <!-- ou o nome que você deu ao arquivo 4 -->
+    <script src="navios_extras.js"></script>
+      <script src="vhf-audio.js"></script>
+</body>
+</html>
+
+
+
+
+

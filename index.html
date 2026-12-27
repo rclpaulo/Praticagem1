@@ -979,6 +979,97 @@
         z-index: 9999 !important;
     }
 
+
+/* OTIMIZACAO DE AREA UTIL: MAR MAIOR E CONTROLES FINOS */
+#main-area { min-height: 0 !important; }
+#control-deck { min-height: 0 !important; }
+@media (min-width: 1025px) {
+  #control-deck { padding: 2px 5px !important; gap: 4px !important; }
+  #control-deck > div, #control-deck .tug-card { padding: 2px 4px !important; gap: 1px !important; }
+  #control-deck button, #control-deck .btn-tug, #control-deck .btn-line {
+    height: 16px !important; min-height: 16px !important; max-height: 18px !important;
+    font-size: 9px !important; padding: 0 3px !important;
+  }
+  #control-deck input[type="range"] { height: 9px !important; margin: 1px 0 !important; }
+}
+@media (max-width: 1024px) {
+  #top-bar { padding: 1px 3px !important; gap: 1px !important; }
+  .config-group { grid-auto-rows: 22px !important; gap: 1px !important; }
+  .config-group select, .config-group button {
+    height: 22px !important; min-height: 22px !important; max-height: 22px !important;
+    font-size: 10px !important; padding: 0 2px !important;
+  }
+  .mobile-top-spacer { height: 22px !important; }
+  .telemetry-box { padding: 1px 2px !important; gap: 1px !important; }
+  .stat-label { font-size: 7px !important; }
+  .stat-val { font-size: 10px !important; }
+  #main-area { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; }
+  #control-deck {
+    flex: 0 0 clamp(190px, 35dvh, 290px) !important;
+    height: clamp(190px, 35dvh, 290px) !important;
+    min-height: 0 !important; max-height: none !important;
+    padding: 2px !important; gap: 2px !important;
+  }
+  .panel-card, .tug-card { padding: 2px !important; gap: 1px !important; }
+  .panel-title, .tug-header { font-size: 8px !important; line-height: 1 !important; }
+  .slider-header { font-size: 8px !important; }
+  #ship-controls > div[style*="display:flex"] { display: none !important; }
+  #ship-controls > .engine-control { flex: 1 1 45% !important; padding-bottom: 1px !important; }
+  #ship-controls > div:last-of-type { flex: 1 1 55% !important; gap: 1px !important; }
+  #control-deck input[type="range"] { height: 11px !important; margin: 0 !important; }
+  #control-deck button, .btn-mini-group button, .mooring-grid button, .tug-card button, .btn-line, .btn-tug {
+    font-size: clamp(8px, 2.25vw, 11px) !important;
+    padding: 0 1px !important; letter-spacing: -0.25px !important;
+    border-radius: 2px !important;
+  }
+  .tug-actions-grid, .tug-actions-row, .mooring-grid { gap: 1px !important; }
+}
+@media (max-height: 520px) and (max-width: 1024px) {
+  #control-deck { flex-basis: 180px !important; height: 180px !important; }
+  .config-group { grid-auto-rows: 19px !important; }
+  .config-group select, .config-group button { height: 19px !important; min-height: 19px !important; max-height: 19px !important; }
+  .mobile-top-spacer { height: 19px !important; }
+}
+
+/* MAR AMPLIADO V2 */
+@media (max-width: 1024px) {
+ #control-deck { flex: 0 0 clamp(118px, 20dvh, 175px) !important; height: clamp(118px, 20dvh, 175px) !important; }
+ #ship-controls > .engine-control { flex: 1 1 35% !important; }
+ #ship-controls > div:last-of-type { flex: 1 1 65% !important; }
+ #control-deck .panel-card, #control-deck .tug-card { padding: 1px !important; gap: 0 !important; }
+ #control-deck .panel-title, #control-deck .tug-header { font-size: 7px !important; }
+ #control-deck input[type="range"] { height: 9px !important; }
+ #control-deck button { font-size: clamp(7px, 2vw, 10px) !important; }
+}
+@media (max-height: 520px) and (max-width: 1024px) {
+ #control-deck { flex-basis: 118px !important; height: 118px !important; }
+}
+#sea-toggle { position:absolute; top:6px; right:7px; z-index:12; background:#075985; border:1px solid #7dd3fc; color:white; padding:5px 8px; font-size:11px; font-weight:800; border-radius:5px; }
+body.sea-max #control-deck { display:none !important; }
+body.sea-max #main-area { flex:1 1 0 !important; }
+
+/* CERTIFICADO SEM CORTE E ACIMA DE TODOS OS PAINEIS */
+#modal-overlay {
+ position: fixed !important; inset: 0 !important;
+ z-index: 100000 !important; overflow-y: auto !important;
+ overflow-x: hidden !important; align-items: flex-start !important;
+ justify-content: center !important; padding: 16px 10px !important;
+ overscroll-behavior: contain;
+}
+#modal-overlay .cert-frame { flex: 0 1 680px; max-width: 100%; margin: auto 0; }
+#modal-overlay .cert-inner { padding: 16px 18px; }
+@media (max-width: 600px) {
+ #modal-overlay { padding: 8px 5px !important; }
+ #modal-overlay .cert-frame { padding: 6px; }
+ #modal-overlay .cert-inner { padding: 12px 8px; }
+ #modal-overlay .cert-title { font-size: 18px; }
+ #modal-overlay .cert-pilot-input { max-width: 95%; }
+ #modal-overlay .report-footer { flex-wrap: wrap; }
+}
+@media print {
+ #modal-overlay { position: fixed !important; overflow: visible !important; padding: 0 !important; }
+ #modal-overlay .cert-frame { margin: 0 auto !important; }
+}
 </style>
 
 <script>
@@ -1716,9 +1807,9 @@ function resetSimulation() {
     }
 
     const maxSafeY = canvas.height - spec.beam - (35 * SCALE);
-    let startX = cx - (40 * SCALE);
+    let startX = Math.max(spec.length / 2 + 12 * SCALE, canvas.width * 0.12);
     let startY = Math.min(PIER_Y + (150 * SCALE) + spec.beam / 2, maxSafeY);
-    let startHeading = -0.08;
+    let startHeading = 0;
     if (mode === 'unberthing') {
         startX = cx;
         startY = PIER_Y + FENDER_H + spec.beam / 2;
@@ -1729,7 +1820,7 @@ function resetSimulation() {
         startHeading = Math.PI;
     }
 
-    ship = { x: startX, y: startY, heading: startHeading, vx: 0, vy: 0, angularVel: 0, engine: 0, rudder: 0, spec, mode, scenario, berthStart, berthEnd, cx };
+    ship = { x: startX, y: startY, heading: startHeading, vx: mode === "berthing" ? 2.5 * SCALE : 0, vy: 0, angularVel: 0, engine: 0, rudder: 0, spec, mode, scenario, berthStart, berthEnd, cx };
 
     lines = getMooringDefs().map(d => ({ ...d, secured: mode === 'unberthing' }));
     updateMooringUI(false);
@@ -1744,7 +1835,7 @@ function resetSimulation() {
         }
     }
 
-    setEngine(0);
+    setEngine(mode === "berthing" ? 15 : 0);
     setRudder(0);
     updateEngineAudio();
 }
@@ -2371,6 +2462,28 @@ requestAnimationFrame(loop);
     <script src="treino.js"></script> <!-- ou o nome que você deu ao arquivo 4 -->
     <script src="navios_extras.js"></script>
       <script src="vhf-audio.js"></script>
+<script>
+(function(){
+ const area=document.getElementById('main-area');
+ const btn=document.createElement('button');
+ btn.id='sea-toggle'; btn.type='button'; btn.textContent='🌊 MAR MÁXIMO';
+ btn.setAttribute('aria-pressed','false');
+ area.appendChild(btn);
+ btn.addEventListener('click',function(){
+  const active=document.body.classList.toggle('sea-max');
+  btn.textContent=active?'⚙ MOSTRAR CONTROLES':'🌊 MAR MÁXIMO';
+  btn.setAttribute('aria-pressed',String(active));
+  requestAnimationFrame(function(){if(typeof resizeCanvas==='function')resizeCanvas();});
+ });
+})();
+</script>
+<script>
+// Move o certificado para fora da area do canvas (que possui overflow:hidden).
+(function(){
+ const modal=document.getElementById('modal-overlay');
+ if(modal && modal.parentElement!==document.body) document.body.appendChild(modal);
+})();
+</script>
 </body>
 </html>
 
