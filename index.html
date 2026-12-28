@@ -1177,8 +1177,18 @@ body.sea-max #main-area { flex:1 1 0 !important; }
                 <option value="calm" selected>Clima: Calmo</option>
                 <option value="offshore">Maré Enchente + Vento Terral</option>
                 <option value="onshore">Maré Vazante + Vento Travês</option>
+                <option value="crosswind">Vento forte de través</option>
+                <option value="gusts">Rajadas variáveis</option>
+                <option value="current">Correnteza forte</option>
+                <option value="opposing">Correntes opostas</option>
+                <option value="storm">Temporal</option>
             </select>
-            <button onclick="resetSimulation()">Reiniciar</button>
+            <select id="difficulty" onchange="resetSimulation()" aria-label="Nível de dificuldade">
+                <option value="normal">🟢 Normal</option>
+                <option value="hard">🟡 Difícil</option>
+                <option value="extreme">🔴 Extremo</option>
+              </select>
+              <button onclick="resetSimulation()">Reiniciar</button>
         </div>
         <div class="telemetry-box">
             <div class="stat"><span class="stat-label">Tempo</span><span class="stat-val" id="hud-time">00:00</span></div>
@@ -1701,6 +1711,17 @@ function getShipSpecs() {
 
 let ship = {}, tugs = [], lines = [], parkedShips = [], envForce = { fx: 0, fy: 0, label: "" };
 let simEnded = false, simStarted = false, elapsedTime = 0, maxImpactSpeed = 0, fenderSoundCooldown = 0;
+let difficulty = 'normal', failedTugIndex = -1, incidentTriggered = false;
+const adversePresets = {
+  calm: [0, 0, 'CALMO (0 kt)'],
+  offshore: [1.2, 2.6, 'MARÉ ENCHENTE + VENTO TERRAL'],
+  onshore: [-1.2, -2.6, 'MARÉ VAZANTE + VENTO TRAVÊS'],
+  crosswind: [0, -5.5, 'VENTO FORTE DE TRAVÉS'],
+  gusts: [0.6, -3.5, 'RAJADAS VARIÁVEIS'],
+  current: [5.2, -0.8, 'CORRENTEZA FORTE'],
+  opposing: [-4.6, 1.8, 'CORRENTES OPOSTAS'],
+  storm: [-4.2, -5.5, 'TEMPORAL']
+};
 
 const IMG_ASSETS = { small: new Image(), medium: new Image(), large: new Image(), tug: new Image() };
 IMG_ASSETS.small.src = 'feeder.png';
@@ -1790,10 +1811,11 @@ function resetSimulation() {
     elapsedTime = 0;
     maxImpactSpeed = 0;
 
-    if (env === 'calm') envForce = { fx: 0, fy: 0, label: "CALMO (0 kt)" };
-    else if (env === 'offshore') envForce = { fx: 1.2, fy: 2.6, label: "MARÉ ENCHENTE + VENTO TERRAL (AFASTA)" };
-    else envForce = { fx: -1.2, fy: -2.6, label: "MARÉ VAZANTE + VENTO TRAVÊS (EMPURRA CAIS)" };
-
+    difficulty = document.getElementById('difficulty').value;
+    failedTugIndex = -1;
+    incidentTriggered = false;
+    const preset = adversePresets[env] || adversePresets.calm;
+    envForce = { fx: preset[0], fy: preset[1], label: preset[2], kind: env };
     const cx = canvas.width / 2;
             const berthHalfSpan = (spec.length / 2) + ((scenario === 'confined' ? 45 : 175) * SCALE);
 
@@ -1982,7 +2004,7 @@ function generateReport(success, title, desc) {
     const envName = document.getElementById('env-cond').selectedOptions[0].text;
     const periodLabel = isNightMode ? "Noturno" : "Diurno";
     document.getElementById('rep-ship').innerText = `${ship.spec.tag} | ${scenName} (${periodLabel})`;
-    document.getElementById('rep-env').innerText = envName;
+    document.getElementById('rep-env').innerText = `${envName} | ${document.getElementById('difficulty').selectedOptions[0].text}${failedTugIndex >= 0 ? ' | Falha de rebocador' : ''}`;
     document.getElementById('rep-time').innerText = formatTime(elapsedTime);
     document.getElementById('rep-impact').innerText = `${maxImpactSpeed.toFixed(1)} cm/s (Máx. 18 cm/s)`;
     document.getElementById('rep-align').innerText = `${angleDeg.toFixed(1)}° | Desvio: ${offsetMeters} m`;
@@ -2000,6 +2022,20 @@ function generateReport(success, title, desc) {
 function updatePhysics(dt) {
     if (!simStarted || simEnded) return;
     elapsedTime += dt;
+    const level = difficulty === 'extreme' ? 1.8 : difficulty === 'hard' ? 1.35 : 1;
+    // Falha simulada em um rebocador no modo extremo, sem automatizar a manobra.
+    if (difficulty === 'extreme' && !incidentTriggered && elapsedTime >= 35 && tugs.some(t => t.active)) {
+        incidentTriggered = true;
+        failedTugIndex = tugs.findIndex(t => t.active);
+        const failed = tugs[failedTugIndex];
+        failed.mode = 'stop'; failed.active = false;
+        const card = document.getElementById(`tug-card-${failedTugIndex}`);
+        if (card) {
+            card.classList.add('disabled');
+            const title = card.querySelector('.tug-header span');
+            if (title) title.textContent = '⚠ REBOCADOR AVARIADO';
+        }
+    }
     if (fenderSoundCooldown > 0) fenderSoundCooldown -= dt;
 
     const spec = ship.spec, cosH = Math.cos(ship.heading), sinH = Math.sin(ship.heading);
@@ -2009,7 +2045,8 @@ function updatePhysics(dt) {
 
     tugs.forEach(tug => {
         if (!tug.active || tug.mode === 'stop') return;
-        const force = (tug.power / 100) * spec.tugForce;
+        const tugEfficiency = difficulty === 'hard' ? 0.75 : difficulty === 'extreme' ? 0.65 : 1;
+        const force = (tug.power / 100) * spec.tugForce * tugEfficiency;
         if (tug.mode === 'ahead') {
             fF += force * 0.85;
         } else if (tug.mode === 'astern') {
@@ -2021,8 +2058,13 @@ function updatePhysics(dt) {
         }
     });
 
-    const envF = envForce.fx * cosH + envForce.fy * sinH;
-    const envL = -envForce.fx * sinH + envForce.fy * cosH;
+    const gust = (envForce.kind === 'gusts' || envForce.kind === 'storm')
+      ? Math.sin(elapsedTime * 1.7) * 2.4 + Math.sin(elapsedTime * 0.43) * 1.6 : 0;
+    const reversal = envForce.kind === 'opposing' ? Math.sin(elapsedTime * 0.22) * 3.5 : 0;
+    const fx = envForce.fx * level + reversal;
+    const fy = envForce.fy * level + gust * level;
+    const envF = fx * cosH + fy * sinH;
+    const envL = -fx * sinH + fy * cosH;
     fF += envF * 0.6;
     fL += envL * 1.4;
 
